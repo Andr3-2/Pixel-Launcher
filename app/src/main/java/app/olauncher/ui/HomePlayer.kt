@@ -1,19 +1,17 @@
 package app.olauncher.ui
 
-import android.app.ActivityOptions
-import android.app.PendingIntent
 import android.content.Context
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import androidx.core.view.isVisible
 import app.olauncher.R
 import app.olauncher.databinding.FragmentHomeBinding
+import app.olauncher.helper.sendFromLauncher
 import app.olauncher.listener.MediaNotificationListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -180,20 +178,7 @@ class HomePlayer(
     /** Opens the app that is playing, at its player screen when it offers one. */
     private fun openPlayerApp() {
         val c = controller ?: return
-        val session = c.sessionActivity
-        if (session != null) {
-            try {
-                val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    ActivityOptions.makeBasic().apply {
-                        @Suppress("DEPRECATION")
-                        setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
-                    }.toBundle()
-                } else null
-                session.send(context, 0, null, null, null, null, options)
-                return
-            } catch (_: PendingIntent.CanceledException) {
-            }
-        }
+        if (c.sessionActivity?.let { context.sendFromLauncher(it) } == true) return
         context.packageManager.getLaunchIntentForPackage(c.packageName)?.let { context.startActivity(it) }
     }
 

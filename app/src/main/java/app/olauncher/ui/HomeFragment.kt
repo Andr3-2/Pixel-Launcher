@@ -32,6 +32,8 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import app.olauncher.MainViewModel
 import app.olauncher.R
@@ -40,7 +42,11 @@ import app.olauncher.data.Constants
 import app.olauncher.data.HomeItem
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
+import app.olauncher.databinding.ItemHomeNoticeBinding
 import app.olauncher.helper.HomeApps
+import app.olauncher.helper.Notice
+import app.olauncher.helper.NoticeRules
+import app.olauncher.helper.Notices
 import app.olauncher.helper.createDialog
 import app.olauncher.helper.PixelIcons
 import app.olauncher.helper.dpToPx
@@ -82,6 +88,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private var iconDetail = PixelIcons.DEFAULT_DETAIL
     private var loadJob: Job? = null
     private var player: HomePlayer? = null
+    private var notices: List<Notice> = emptyList()
 
     /** In edit mode, the index of the app picked up to move, or -1. */
     private var selected = -1
@@ -118,6 +125,12 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
         player = HomePlayer(requireContext(), binding, viewLifecycleOwner.lifecycleScope) {
             binding.homeGrid.post { applyRowHeights() }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                Notices.items.collect { notices = it; renderNotices() }
+            }
         }
 
         initObservers()
@@ -462,9 +475,38 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             ?: getString(R.string.home_edit_hint)
         // With an app picked up, the middle button renames it instead of adding apps
         binding.editAdd.setText(if (selected in items.indices) R.string.home_edit_rename else R.string.home_edit_add)
-        binding.editMusicPrompt.isVisible = editing && prefs.showPlayer &&
+        binding.editMusicPrompt.isVisible = editing && (prefs.showPlayer || prefs.showNotices) &&
                 !MediaNotificationListener.isEnabled(requireContext())
         player?.enabled = !editing && prefs.showPlayer
+        renderNotices()
+    }
+
+    // ---- Calls and messages ----
+
+    private fun renderNotices() {
+        if (_binding == null) return
+        val list = binding.noticeList
+        val rows = if (viewModel.homeEditing || !prefs.showNotices) emptyList() else notices
+        list.removeAllViews()
+        list.isVisible = rows.isNotEmpty()
+        val timeFormat = android.text.format.DateFormat.getTimeFormat(requireContext())
+        val dateFormat = SimpleDateFormat("d MMM", Locale.getDefault())
+        val startOfToday = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        rows.forEach { notice ->
+            val row = ItemHomeNoticeBinding.inflate(layoutInflater, list, true)
+            row.noticeIcon.setImageResource(
+                if (notice.kind == NoticeRules.Kind.CALL) R.drawable.ic_pixel_phone else R.drawable.ic_pixel_chat
+            )
+            row.noticeSender.text = notice.sender
+            row.noticePreview.text = notice.preview
+            row.noticeTime.text = Date(notice.time).let {
+                if (notice.time >= startOfToday) timeFormat.format(it) else dateFormat.format(it)
+            }
+            row.root.setOnTouchListener(cellTouchListener(row.root, { Notices.open(requireContext(), notice) }, {}))
+        }
     }
 
     /** Opens the system screen where Olauncher can be given notification access, for the player. */

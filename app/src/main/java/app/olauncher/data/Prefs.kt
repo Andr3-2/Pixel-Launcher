@@ -49,6 +49,7 @@ class Prefs(context: Context) {
     private val GRID_ROWS = "GRID_ROWS"
     private val ICON_DETAIL = "ICON_DETAIL"
     private val SHOW_PLAYER = "SHOW_PLAYER"
+    private val SHOW_NOTICES = "SHOW_NOTICES"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -259,6 +260,11 @@ class Prefs(context: Context) {
     var showPlayer: Boolean
         get() = prefs.getBoolean(SHOW_PLAYER, true)
         set(value) = prefs.edit { putBoolean(SHOW_PLAYER, value) }
+
+    /** Calls and messages rows under the info box. */
+    var showNotices: Boolean
+        get() = prefs.getBoolean(SHOW_NOTICES, true)
+        set(value) = prefs.edit { putBoolean(SHOW_NOTICES, value) }
 
     /** Rows in the 4-column home grid, 2 to 5. */
     var gridRows: Int

@@ -134,6 +134,16 @@
                 tools:text="Thu, 30 Dec" />
         </LinearLayout>
 
+        <!-- Calls and messages: up to 3 rows, built in code; gone when there are none -->
+        <LinearLayout
+            android:id="@+id/noticeList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <!-- App grid: 4 columns, fixed rows, never scrolls. Rows are added in code. -->
         <LinearLayout
             android:id="@+id/homeGrid"
