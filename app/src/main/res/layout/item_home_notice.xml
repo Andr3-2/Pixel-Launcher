@@ -14,6 +14,7 @@
         android:id="@+id/noticeIcon"
         android:layout_width="16dp"
         android:layout_height="16dp"
+        android:layout_marginTop="4dp"
         android:importantForAccessibility="no"
         tools:src="@drawable/ic_pixel_chat" />
 

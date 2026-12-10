@@ -39,6 +39,10 @@ object Notices {
     private val opened = mutableMapOf<String, Long>()
     private val labels = mutableMapOf<String, String>()
 
+    // WhatsApp adds the unread count to group names: "Band (3 messages)"
+    private val MESSAGE_COUNT = Regex("""\s*\(\d+[^)]*\)$""")
+    private val SPACES = Regex("""\s+""")
+
     /** True when this notification could be a row, so the listener can skip everything else. */
     fun isCandidate(sbn: StatusBarNotification): Boolean = kindOf(sbn) != null
 
@@ -109,6 +113,8 @@ object Notices {
                 if (message.isNotEmpty()) preview = message
             }
         }
+        sender = plain(sender).replace(MESSAGE_COUNT, "")
+        preview = plain(preview)
         if (sender.isEmpty() && preview.isEmpty()) return null
         if (sender.isEmpty()) sender = label(context, sbn.packageName)
 
@@ -128,6 +134,21 @@ object Notices {
             contentIntent = n.contentIntent,
             autoCancel = n.flags and Notification.FLAG_AUTO_CANCEL != 0,
         )
+    }
+
+    /** Drops emoji and other pictographs, which would bring a third colour to Home, and tidies spaces. */
+    private fun plain(text: String): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            i += Character.charCount(cp)
+            val type = Character.getType(cp)
+            val pictograph = type == Character.OTHER_SYMBOL.toInt() || type == Character.SURROGATE.toInt() ||
+                    cp == 0xFE0F || cp == 0x200D || cp in 0x1F3FB..0x1F3FF
+            if (!pictograph) out.appendCodePoint(cp)
+        }
+        return out.toString().replace(SPACES, " ").trim()
     }
 
     private fun defaultPhoneAndSmsApps(context: Context): Set<String> {
