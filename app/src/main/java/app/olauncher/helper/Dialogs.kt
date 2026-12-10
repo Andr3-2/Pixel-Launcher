@@ -8,11 +8,14 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import androidx.annotation.MenuRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
+import app.olauncher.R
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogBaseBinding
 
@@ -105,6 +108,58 @@ fun Context.createDialog(
         dialog.dismiss()
     }
     return dialog
+}
+
+/**
+ * A dialog with one boxed text field, placed near the top so the keyboard cannot cover it
+ * (edge-to-edge windows are not resized for the keyboard). [onSave] gets the trimmed text,
+ * from the action button or the keyboard's Done key.
+ */
+fun Context.showTextInputDialog(
+    @StringRes title: Int,
+    @StringRes action: Int,
+    initial: String = "",
+    @StringRes hint: Int = 0,
+    inputType: Int? = null,
+    onSave: (String) -> Unit,
+) {
+    var input: EditText? = null
+    // A hardware Enter can report Done twice; save once per dialog
+    var saved = false
+    val save = {
+        if (!saved) {
+            saved = true
+            onSave(input?.text?.toString()?.trim().orEmpty())
+        }
+    }
+    val dialog = createDialog(
+        title = title,
+        action = action,
+        onAction = save,
+        content = { parent ->
+            (LayoutInflater.from(parent.context).inflate(R.layout.dialog_rename, parent, false) as EditText).also {
+                if (hint != 0) it.setHint(hint)
+                inputType?.let { type -> it.inputType = type }
+                it.setText(initial)
+                it.setSelection(it.text.length)
+                input = it
+            }
+        },
+    )
+    input?.setOnEditorActionListener { _, actionId, _ ->
+        if (actionId == EditorInfo.IME_ACTION_DONE) {
+            save()
+            dialog.dismiss()
+            true
+        } else false
+    }
+    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+    dialog.window?.attributes = dialog.window?.attributes?.apply {
+        gravity = Gravity.TOP
+        y = 96.dpToPx()
+    }
+    dialog.showRespectingStatusBar()
+    input?.let { field -> field.post { field.showKeyboard() } }
 }
 
 /** Title with a close icon, a message and a single action. */

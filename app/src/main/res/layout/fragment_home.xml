@@ -218,6 +218,92 @@
             android:layout_marginTop="16dp"
             android:layout_weight="1"
             android:orientation="vertical" />
+        <!-- Widgets: calendar and checklist side by side; one alone takes the full width -->
+        <LinearLayout
+            android:id="@+id/widgetRow"
+            android:layout_width="match_parent"
+            android:layout_height="132dp"
+            android:layout_marginBottom="12dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <LinearLayout
+                android:id="@+id/calendarWidget"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pixel_box"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp">
+
+                <TextView
+                    android:id="@+id/calendarTitle"
+                    style="@style/TextSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/widget_today"
+                    android:textColor="?attr/primaryColor" />
+
+                <LinearLayout
+                    android:id="@+id/calendarRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <Space
+                android:id="@+id/widgetGap"
+                android:layout_width="12dp"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:id="@+id/checklistWidget"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pixel_box"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/TextSmall"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/widget_checklist"
+                        android:textColor="?attr/primaryColor" />
+
+                    <ImageView
+                        android:id="@+id/checklistAdd"
+                        android:layout_width="36dp"
+                        android:layout_height="28dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/widget_checklist_add"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="8dp"
+                        android:src="@drawable/ic_pixel_plus" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/checklistRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Music player: shown only while a media session exists -->
         <LinearLayout
             android:id="@+id/playerBar"

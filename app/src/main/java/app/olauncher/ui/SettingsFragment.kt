@@ -129,6 +129,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.musicPlayer -> toggleMusicPlayer()
             R.id.callsAndMessages -> toggleCallsAndMessages()
             R.id.weatherToggle -> toggleWeather()
+            R.id.calendarToggle -> { prefs.showCalendar = !prefs.showCalendar; populateWidgetToggles() }
+            R.id.checklistToggle -> { prefs.showChecklist = !prefs.showChecklist; populateWidgetToggles() }
             R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
 
@@ -207,6 +209,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.musicPlayer.setOnClickListener(this)
         binding.callsAndMessages.setOnClickListener(this)
         binding.weatherToggle.setOnClickListener(this)
+        binding.calendarToggle.setOnClickListener(this)
+        binding.checklistToggle.setOnClickListener(this)
         binding.lockArtText.setOnClickListener(this)
         binding.textSizeValue.setOnClickListener(this)
         binding.boldFont.setOnClickListener(this)
@@ -357,6 +361,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             binding.swipeRightApp.setTextColor(requireContext().getColorFromAttr(R.attr.primaryColorTrans50))
             requireContext().showToast(getString(R.string.swipe_right_app_disabled))
         }
+    }
+
+    private fun populateWidgetToggles() {
+        binding.calendarToggle.text = getString(if (prefs.showCalendar) R.string.on else R.string.off)
+        binding.checklistToggle.text = getString(if (prefs.showChecklist) R.string.on else R.string.off)
     }
 
     private fun toggleWeather() {
@@ -668,6 +677,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.musicPlayer.text = getString(if (prefs.showPlayer) R.string.on else R.string.off)
         binding.callsAndMessages.text = getString(if (prefs.showNotices) R.string.on else R.string.off)
         binding.weatherToggle.text = getString(if (prefs.showWeather) R.string.on else R.string.off)
+        populateWidgetToggles()
         // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
         binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
     }

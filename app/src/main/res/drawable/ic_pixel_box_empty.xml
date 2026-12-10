@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty checkbox on an 8 x 8 pixel grid, in the ink colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="8"
+    android:viewportHeight="8">
+    <path
+        android:fillColor="?attr/primaryColor"
+        android:pathData="M0,0h8v1h-8z M0,7h8v1h-8z M0,1h1v6h-1z M7,1h1v6h-1z" />
+</vector>

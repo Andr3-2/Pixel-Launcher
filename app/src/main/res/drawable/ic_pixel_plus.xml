@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plus on an 8 x 8 pixel grid, in the ink colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="8"
+    android:viewportHeight="8">
+    <path
+        android:fillColor="?attr/primaryColor"
+        android:pathData="M3,0h2v8h-2z M0,3h3v2h-3z M5,3h3v2h-3z" />
+</vector>

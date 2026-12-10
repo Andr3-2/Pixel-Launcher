@@ -52,6 +52,9 @@ class Prefs(context: Context) {
     private val SHOW_NOTICES = "SHOW_NOTICES"
     private val SHOW_WEATHER = "SHOW_WEATHER"
     private val WEATHER_CACHE = "WEATHER_CACHE"
+    private val SHOW_CALENDAR = "SHOW_CALENDAR"
+    private val SHOW_CHECKLIST = "SHOW_CHECKLIST"
+    private val CHECKLIST = "CHECKLIST"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -277,6 +280,19 @@ class Prefs(context: Context) {
     var weatherCache: String?
         get() = prefs.getString(WEATHER_CACHE, null)
         set(value) = prefs.edit { putString(WEATHER_CACHE, value) }
+
+    var showCalendar: Boolean
+        get() = prefs.getBoolean(SHOW_CALENDAR, true)
+        set(value) = prefs.edit { putBoolean(SHOW_CALENDAR, value) }
+
+    var showChecklist: Boolean
+        get() = prefs.getBoolean(SHOW_CHECKLIST, true)
+        set(value) = prefs.edit { putBoolean(SHOW_CHECKLIST, value) }
+
+    /** Checklist widget tasks, as a JSON array of {text, done}. */
+    var checklistJson: String?
+        get() = prefs.getString(CHECKLIST, null)
+        set(value) = prefs.edit { putString(CHECKLIST, value) }
 
     /** Rows in the 4-column home grid, 2 to 5. */
     var gridRows: Int

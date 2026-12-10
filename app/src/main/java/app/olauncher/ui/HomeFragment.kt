@@ -60,6 +60,7 @@ import app.olauncher.helper.openCalendar
 import app.olauncher.helper.openCameraApp
 import app.olauncher.helper.openDialerApp
 import app.olauncher.helper.showKeyboard
+import app.olauncher.helper.showTextInputDialog
 import app.olauncher.helper.showToast
 import app.olauncher.listener.MediaNotificationListener
 import app.olauncher.listener.OnSwipeTouchListener
@@ -93,6 +94,13 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private var player: HomePlayer? = null
     private var notices: List<Notice> = emptyList()
     private var weatherJob: Job? = null
+    private var widgets: HomeWidgets? = null
+
+    private val calendarPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (_binding == null) return@registerForActivityResult
+        if (!granted) requireContext().showToast(R.string.widget_calendar_denied)
+        widgets?.refresh()
+    }
 
     private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (_binding == null) return@registerForActivityResult
@@ -131,12 +139,21 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             insets
         }
         binding.homeGrid.addOnLayoutChangeListener { grid, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) grid.post { applyRowHeights() }
+            if (bottom - top != oldBottom - oldTop) grid.post {
+                applyRowHeights()
+                widgets?.fitTo(grid.height, prefs.gridRows)
+            }
         }
 
         player = HomePlayer(requireContext(), binding, viewLifecycleOwner.lifecycleScope) {
             binding.homeGrid.post { applyRowHeights() }
         }
+
+        widgets = HomeWidgets(
+            requireContext(), binding, prefs, viewLifecycleOwner.lifecycleScope,
+            askCalendarPermission = { calendarPermission.launch(android.Manifest.permission.READ_CALENDAR) },
+            openCalendarApp = ::openCalendarApp,
+        )
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -165,6 +182,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         populateHomeScreen()
         viewModel.isOlauncherDefault()
         refreshWeather()
+        widgets?.refresh()
         if (prefs.showStatusBar) showStatusBar()
         else hideStatusBar()
     }
@@ -494,6 +512,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 !MediaNotificationListener.isEnabled(requireContext())
         binding.editWeatherPrompt.isVisible = editing && prefs.showWeather && !Weather.hasPermission(requireContext())
         player?.enabled = !editing && prefs.showPlayer
+        widgets?.enabled = !editing
         renderNotices()
     }
 
@@ -607,9 +626,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private fun renameSelected() {
         val index = selected
         val item = items.getOrNull(index) ?: return
-        var input: EditText? = null
-        val save = {
-            val name = input?.text?.toString()?.trim().orEmpty()
+        requireContext().showTextInputDialog(
+            title = R.string.home_rename_title,
+            action = R.string.home_rename_save,
+            initial = item.label,
+        ) { name ->
             if (name.isNotEmpty() && index in items.indices && items[index].key == item.key) {
                 items[index] = item.copy(label = name)
                 HomeApps.save(prefs, items)
@@ -618,33 +639,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             renderEditMode()
             renderGrid()
         }
-        val dialog = requireContext().createDialog(
-            title = R.string.home_rename_title,
-            action = R.string.home_rename_save,
-            onAction = save,
-            content = { parent ->
-                (layoutInflater.inflate(R.layout.dialog_rename, parent, false) as EditText).also {
-                    it.setText(item.label)
-                    it.setSelection(it.text.length)
-                    input = it
-                }
-            },
-        )
-        input?.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                save()
-                dialog.dismiss()
-                true
-            } else false
-        }
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-        // Edge-to-edge windows are not resized for the keyboard, so sit near the top where it can't cover us
-        dialog.window?.attributes = dialog.window?.attributes?.apply {
-            gravity = Gravity.TOP
-            y = 96.dpToPx()
-        }
-        dialog.showRespectingStatusBar()
-        input?.let { field -> field.post { field.showKeyboard() } }
     }
 
     private fun openAddApps() {
