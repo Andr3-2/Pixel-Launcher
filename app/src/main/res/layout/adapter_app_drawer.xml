@@ -113,7 +113,7 @@
             android:paddingHorizontal="8dp"
             android:text="@string/close"
             android:textSize="12sp"
-            app:drawableTopCompat="@drawable/ic_close" />
+            app:drawableTopCompat="?attr/olCloseIcon" />
 
     </LinearLayout>
 
@@ -172,7 +172,7 @@
             android:paddingHorizontal="8dp"
             android:text="@string/close"
             android:textSize="12sp"
-            app:drawableTopCompat="@drawable/ic_close" />
+            app:drawableTopCompat="?attr/olCloseIcon" />
     </LinearLayout>
 
 </FrameLayout>

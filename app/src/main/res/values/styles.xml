@@ -51,6 +51,7 @@
         <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
         <item name="alertDialogTheme">@style/OlAlertDialog</item>
         <item name="olCardBackground">@drawable/rounded_rect_shade_color</item>
+        <item name="olCloseIcon">@drawable/ic_close</item>
 
     </style>
 

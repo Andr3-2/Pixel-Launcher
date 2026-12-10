@@ -15,4 +15,6 @@
     <attr name="tintGroundColor" format="color" />
     <!-- Background of the boxed sections in Settings: rounded shade, or a pixel box with a tint -->
     <attr name="olCardBackground" format="reference" />
+    <!-- Close icon in dialogs -->
+    <attr name="olCloseIcon" format="reference" />
 </resources>

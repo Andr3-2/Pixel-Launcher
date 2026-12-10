@@ -7,6 +7,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -477,6 +478,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             } else false
         }
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        // Edge-to-edge windows are not resized for the keyboard, so sit near the top where it can't cover us
+        dialog.window?.attributes = dialog.window?.attributes?.apply {
+            gravity = Gravity.TOP
+            y = 96.dpToPx()
+        }
         dialog.showRespectingStatusBar()
         input?.let { field -> field.post { field.showKeyboard() } }
     }

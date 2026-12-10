@@ -7,6 +7,7 @@
         <item name="popupMenuStyle">@style/PixelPopupMenu</item>
         <item name="alertDialogTheme">@style/PixelAlertDialog</item>
         <item name="olCardBackground">@drawable/bg_pixel_box</item>
+        <item name="olCloseIcon">@drawable/ic_pixel_close_ink</item>
     </style>
 
     <style name="PixelPopupMenu" parent="OlPopupMenu">

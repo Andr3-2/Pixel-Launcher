@@ -147,4 +147,35 @@
     <string name="unable_to_open_shortcut">Não é possível abrir o atalho</string>
     <string name="unable_to_open_app_info">Não é possível abrir as informações do aplicativo</string>
     <string name="bold_font">Fonte em negrito</string>
+
+    <!-- Pixel launcher -->
+    <string name="screen_tint">Cor da tela</string>
+    <string name="typeface">Fonte</string>
+    <string name="lock_screen_art">Arte da tela de bloqueio</string>
+    <string name="original_theme">Original (preto / branco)</string>
+    <string name="system_font">Sistema</string>
+    <string name="daily_wallpaper_needs_original">O papel de parede diário funciona com o tema Original. Mude a Cor da tela primeiro.</string>
+    <string name="home_other_apps">Outros apps</string>
+    <string name="home_edit_title">Editar início</string>
+    <string name="home_edit_hint">Toque em um app e depois onde ele deve ficar. Toque em × para remover.</string>
+    <string name="home_edit_moving">Agora toque onde %1$s deve ficar.</string>
+    <string name="home_edit_theme">Tema</string>
+    <string name="home_edit_add">Adicionar apps</string>
+    <string name="home_edit_done">Pronto</string>
+    <string name="home_edit_rename">Renomear</string>
+    <string name="home_add_slot">Adicionar um app</string>
+    <string name="home_add_hint">Adicionar ao início</string>
+    <string name="home_remove_app">Remover do início</string>
+    <string name="home_full">O início está cheio. Remova um app ou adicione uma linha primeiro.</string>
+    <string name="home_already_added">Já está no início</string>
+    <string name="home_grid_rows">Linhas da grade do início</string>
+    <string name="home_first_run_tips">1. Deslize para cima para ver todos os apps\n2. Toque e segure o início para editá-lo</string>
+    <string name="home_rename_title">Renomear no início</string>
+    <string name="home_rename_hint">Nome no início</string>
+    <string name="home_rename_save">Salvar</string>
+    <string name="drawer_search_hint">Buscar apps</string>
+    <string name="drawer_scroll_bar">Barra de rolagem</string>
+    <string name="icon_detail">Detalhe dos ícones</string>
+    <string name="icon_detail_chunky">Grosso</string>
+    <string name="icon_detail_pixels">%1$d px</string>
 </resources><!-- Portuguese -->

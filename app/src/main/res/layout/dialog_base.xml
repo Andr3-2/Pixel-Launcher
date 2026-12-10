@@ -35,7 +35,7 @@
             android:focusable="true"
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
-            android:src="@drawable/ic_close" />
+            android:src="?attr/olCloseIcon" />
     </FrameLayout>
 
     <!-- Shrinks and scrolls when the body is taller than the screen, keeping the title and actions visible -->
