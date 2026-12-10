@@ -10,7 +10,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.WindowInsets
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Space
@@ -35,6 +38,7 @@ import app.olauncher.data.HomeItem
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.HomeApps
+import app.olauncher.helper.createDialog
 import app.olauncher.helper.PixelIcons
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
@@ -43,6 +47,7 @@ import app.olauncher.helper.openAlarmApp
 import app.olauncher.helper.openCalendar
 import app.olauncher.helper.openCameraApp
 import app.olauncher.helper.openDialerApp
+import app.olauncher.helper.showKeyboard
 import app.olauncher.helper.showToast
 import app.olauncher.listener.OnSwipeTouchListener
 import app.olauncher.listener.ViewSwipeTouchListener
@@ -128,7 +133,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             R.id.setDefaultLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.otherApps -> openDrawer()
             R.id.editTheme -> openSettings()
-            R.id.editAdd -> openAddApps()
+            R.id.editAdd -> if (selected in items.indices) renameSelected() else openAddApps()
             R.id.editDone -> setEditing(false)
         }
     }
@@ -434,6 +439,46 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.editHint.text = items.getOrNull(selected)
             ?.let { getString(R.string.home_edit_moving, it.label) }
             ?: getString(R.string.home_edit_hint)
+        // With an app picked up, the middle button renames it instead of adding apps
+        binding.editAdd.setText(if (selected in items.indices) R.string.home_edit_rename else R.string.home_edit_add)
+    }
+
+    private fun renameSelected() {
+        val index = selected
+        val item = items.getOrNull(index) ?: return
+        var input: EditText? = null
+        val save = {
+            val name = input?.text?.toString()?.trim().orEmpty()
+            if (name.isNotEmpty() && index in items.indices && items[index].key == item.key) {
+                items[index] = item.copy(label = name)
+                HomeApps.save(prefs, items)
+            }
+            selected = -1
+            renderEditMode()
+            renderGrid()
+        }
+        val dialog = requireContext().createDialog(
+            title = R.string.home_rename_title,
+            action = R.string.home_rename_save,
+            onAction = save,
+            content = { parent ->
+                (layoutInflater.inflate(R.layout.dialog_rename, parent, false) as EditText).also {
+                    it.setText(item.label)
+                    it.setSelection(it.text.length)
+                    input = it
+                }
+            },
+        )
+        input?.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                save()
+                dialog.dismiss()
+                true
+            } else false
+        }
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.showRespectingStatusBar()
+        input?.let { field -> field.post { field.showKeyboard() } }
     }
 
     private fun openAddApps() {

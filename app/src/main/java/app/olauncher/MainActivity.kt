@@ -86,6 +86,8 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(nightModeFor(prefs))
         super.onCreate(savedInstanceState)
         if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
+        // Before the tint, so a tint's popup and dialog styles win
+        if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
         PixelTheme.tint(prefs.tint)?.let {
             theme.applyStyle(it.style, true)
             // Paint the tint's ground ourselves, so screens look right whatever the wallpaper is.
@@ -111,7 +113,6 @@ class MainActivity : AppCompatActivity() {
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
         }
         PixelTheme.typeface(prefs.typeface)?.let { theme.applyStyle(it.style, true) }
-        if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Popup menus and dialogs with a tint: ground fill, 2dp ink outline, square corners -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/primaryInverseColor" />
+    <stroke android:width="2dp" android:color="?attr/primaryColor" />
+</shape>

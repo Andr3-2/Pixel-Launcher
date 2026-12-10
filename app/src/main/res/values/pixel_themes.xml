@@ -2,7 +2,21 @@
 <!-- Two-tone screen tints: a ground (wallpaper) and an ink (everything drawn on it). Applied over AppTheme. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Tint" />
+    <!-- Shared by every tint: square ink boxes instead of Olauncher's rounded shapes -->
+    <style name="Tint">
+        <item name="popupMenuStyle">@style/PixelPopupMenu</item>
+        <item name="alertDialogTheme">@style/PixelAlertDialog</item>
+        <item name="olCardBackground">@drawable/bg_pixel_box</item>
+    </style>
+
+    <style name="PixelPopupMenu" parent="OlPopupMenu">
+        <item name="android:popupBackground">@drawable/bg_pixel_popup</item>
+        <item name="android:popupElevation">0dp</item>
+    </style>
+
+    <style name="PixelAlertDialog" parent="OlAlertDialog">
+        <item name="android:windowBackground">@drawable/bg_pixel_dialog</item>
+    </style>
     <style name="Typeface" />
 
     <style name="Tint.Classic">

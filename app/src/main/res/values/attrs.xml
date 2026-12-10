@@ -13,4 +13,6 @@
     <attr name="primaryShadeDarkColor" format="color" />
     <attr name="mainFontFamily" format="string|reference" />
     <attr name="tintGroundColor" format="color" />
+    <!-- Background of the boxed sections in Settings: rounded shade, or a pixel box with a tint -->
+    <attr name="olCardBackground" format="reference" />
 </resources>

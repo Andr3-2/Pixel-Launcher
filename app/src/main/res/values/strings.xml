@@ -100,6 +100,10 @@
     <string name="drawer_search_hint">Search apps</string>
     <string name="drawer_scroll_bar">Scroll bar</string>
     <string name="home_first_run_tips">1. Swipe up for all apps\n2. Long press home to edit it</string>
+    <string name="home_edit_rename">Rename</string>
+    <string name="home_rename_title">Rename on home</string>
+    <string name="home_rename_hint">Name on home</string>
+    <string name="home_rename_save">Save</string>
     <string name="icon_detail">Icon detail</string>
     <string name="icon_detail_chunky">Chunky</string>
     <string name="icon_detail_pixels">%1$d px</string>

@@ -50,6 +50,7 @@
         <item name="textAppearanceLargePopupMenu">@style/OlPopupMenuText</item>
         <item name="textAppearanceSmallPopupMenu">@style/OlPopupMenuText</item>
         <item name="alertDialogTheme">@style/OlAlertDialog</item>
+        <item name="olCardBackground">@drawable/rounded_rect_shade_color</item>
 
     </style>
 
@@ -113,6 +114,7 @@
     <style name="OlPopupMenuText" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
         <item name="android:textColor">?attr/primaryColor</item>
         <item name="android:textSize">@dimen/text_small</item>
+        <item name="android:fontFamily">?attr/mainFontFamily</item>
         <item name="android:textStyle">bold</item>
     </style>
 
