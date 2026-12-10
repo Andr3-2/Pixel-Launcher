@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
-import android.graphics.drawable.Drawable
 import android.os.Process
 import android.provider.AlarmClock
 import android.provider.MediaStore
@@ -42,29 +41,6 @@ object HomeApps {
                 ?.any { it.id == item.shortcutId } == true
         } catch (e: Exception) {
             false
-        }
-    }
-
-    /** Full-colour launcher icon. Step 4 turns these into pixel icons. Call off the main thread. */
-    fun loadIcon(context: Context, item: HomeItem): Drawable? {
-        val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
-        val user = getUserHandleFromString(context, item.user)
-        return try {
-            if (item.isShortcut) {
-                val query = LauncherApps.ShortcutQuery().apply {
-                    setPackage(item.pkg)
-                    setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
-                }
-                val shortcut = launcherApps.getShortcuts(query, user)?.find { it.id == item.shortcutId }
-                shortcut?.let { launcherApps.getShortcutIconDrawable(it, context.resources.displayMetrics.densityDpi) }
-                    ?: context.packageManager.getApplicationIcon(item.pkg)
-            } else {
-                val activities = launcherApps.getActivityList(item.pkg, user)
-                val activity = activities.find { it.componentName.className == item.activity } ?: activities.firstOrNull()
-                activity?.getBadgedIcon(0)
-            }
-        } catch (e: Exception) {
-            null
         }
     }
 

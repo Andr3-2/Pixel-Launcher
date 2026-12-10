@@ -22,7 +22,8 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:importantForAccessibility="no"
-            android:scaleType="fitCenter" />
+            android:scaleType="fitCenter"
+            app:tint="?attr/primaryColor" />
 
         <TextView
             android:id="@+id/cellLabel"

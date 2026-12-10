@@ -2,7 +2,8 @@ package app.olauncher.ui
 
 import android.app.admin.DevicePolicyManager
 import android.content.Context
-import android.graphics.drawable.Drawable
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -31,6 +32,7 @@ import app.olauncher.data.HomeItem
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentHomeBinding
 import app.olauncher.helper.HomeApps
+import app.olauncher.helper.PixelIcons
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getUserHandleFromString
@@ -50,6 +52,9 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.min
 
+/** Pixel icons are drawn this big, rounded down to a whole multiple of the icon size. */
+private const val ICON_SIZE_DP = 36
+
 class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
     private lateinit var prefs: Prefs
@@ -61,7 +66,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     /** Apps on the grid, in order. Loaded off the main thread in [populateHomeScreen]. */
     private var items: MutableList<HomeItem> = mutableListOf()
-    private val icons = HashMap<String, Drawable?>()
+    private var icons: Map<String, Bitmap?> = emptyMap()
+    private var iconDetail = PixelIcons.DEFAULT_DETAIL
     private var loadJob: Job? = null
 
     /** In edit mode, the index of the app picked up to move, or -1. */
@@ -223,19 +229,21 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         populateDateTime()
         renderEditMode()
         val context = requireContext().applicationContext
-        val knownIcons = icons.keys.toSet()
+        val detail = prefs.iconDetail
         loadJob?.cancel()
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
-            val (loaded, newIcons) = withContext(Dispatchers.IO) {
+            val (loaded, loadedIcons) = withContext(Dispatchers.IO) {
                 val all = HomeApps.load(context, prefs)
                 // Drop apps that were uninstalled and shortcuts that were unpinned
                 val available = all.filter { HomeApps.isAvailable(context, it) }
                 if (available.size != all.size) HomeApps.save(prefs, available)
-                val loadedIcons = available.filter { it.key !in knownIcons }
-                    .associate { it.key to HomeApps.loadIcon(context, it) }
-                available.toMutableList() to loadedIcons
+                // Cached per app version, so this is quick after the first time
+                val pixelIcons = available.associate { it.key to PixelIcons.get(context, it, detail) }
+                PixelIcons.trimDiskCache(context)
+                available.toMutableList() to pixelIcons
             }
-            icons.putAll(newIcons)
+            icons = loadedIcons
+            iconDetail = detail
             items = loaded
             if (selected >= items.size) selected = -1
             renderEditMode()
@@ -277,7 +285,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private fun appCell(row: ViewGroup, index: Int, item: HomeItem): View {
         val editing = viewModel.homeEditing
         val cell = layoutInflater.inflate(R.layout.item_home_app, row, false)
-        cell.findViewById<ImageView>(R.id.cellIcon).setImageDrawable(icons[item.key])
+        setPixelIcon(cell.findViewById(R.id.cellIcon), icons[item.key])
         cell.findViewById<TextView>(R.id.cellLabel).text = item.label
         cell.contentDescription = item.label
         if (editing && index == selected)
@@ -291,6 +299,26 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         cell.setOnClickListener { cellClicked(index) }
         cell.setOnLongClickListener { cellLongClicked(index); true }
         return cell
+    }
+
+    /**
+     * Shows a pixel icon at a whole-number scale with no smoothing, so every icon pixel is a
+     * crisp square of the same size. The image is a white mask; the view tints it with ink.
+     */
+    private fun setPixelIcon(view: ImageView, bitmap: Bitmap?) {
+        if (bitmap == null) {
+            view.setImageDrawable(null)
+            return
+        }
+        val scale = (ICON_SIZE_DP.dpToPx() / iconDetail).coerceAtLeast(1)
+        view.layoutParams = view.layoutParams.apply {
+            width = iconDetail * scale
+            height = iconDetail * scale
+        }
+        view.setImageDrawable(BitmapDrawable(resources, bitmap).apply {
+            isFilterBitmap = false
+            setAntiAlias(false)
+        })
     }
 
     private fun addCell(row: ViewGroup): View {

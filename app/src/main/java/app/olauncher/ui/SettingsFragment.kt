@@ -25,6 +25,7 @@ import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.PixelTheme
+import app.olauncher.helper.PixelIcons
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogNotWorkingBinding
 import app.olauncher.databinding.DialogTextSizeBinding
@@ -122,6 +123,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.appThemeText -> showTintMenu(view)
             R.id.typefaceText -> showTypefaceMenu(view)
             R.id.lockArtText -> showLockArtMenu(view)
+            R.id.iconDetailText -> showIconDetailMenu(view)
             R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
 
@@ -196,6 +198,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.swipeRightApp.setOnClickListener(this)
         binding.appThemeText.setOnClickListener(this)
         binding.typefaceText.setOnClickListener(this)
+        binding.iconDetailText.setOnClickListener(this)
         binding.lockArtText.setOnClickListener(this)
         binding.textSizeValue.setOnClickListener(this)
         binding.boldFont.setOnClickListener(this)
@@ -622,9 +625,23 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    private fun iconDetailLabel(n: Int) =
+        if (n == 8) getString(R.string.icon_detail_chunky) else getString(R.string.icon_detail_pixels, n)
+
+    private fun showIconDetailMenu(anchor: View) {
+        anchor.showPopupMenu(configure = { menu ->
+            PixelIcons.DETAILS.forEachIndexed { i, n -> menu.add(Menu.NONE, n, i, iconDetailLabel(n)) }
+        }) { item ->
+            prefs.iconDetail = item.itemId
+            binding.iconDetailText.text = iconDetailLabel(item.itemId)
+            viewModel.refreshHome(false)
+        }
+    }
+
     private fun populatePixelLook() {
         binding.typefaceText.text = PixelTheme.typeface(prefs.typeface)?.label ?: getString(R.string.system_font)
         binding.lockArtText.text = PixelTheme.arts.firstOrNull { it.id == prefs.lockArt }?.label
+        binding.iconDetailText.text = iconDetailLabel(prefs.iconDetail)
         // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
         binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
     }
