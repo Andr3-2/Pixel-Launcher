@@ -75,7 +75,7 @@ import java.util.Locale
 import kotlin.math.min
 
 /** Pixel icons are drawn this big, rounded down to a whole multiple of the icon size. */
-private const val ICON_SIZE_DP = 40
+private const val ICON_SIZE_DP = 56
 
 class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
@@ -195,7 +195,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             R.id.setDefaultLauncher -> viewModel.resetLauncherLiveData.call()
             R.id.otherApps -> openDrawer()
             R.id.editTheme -> openSettings()
-            R.id.editAdd -> if (selected in items.indices) renameSelected() else openAddApps()
+            R.id.editAdd -> renameSelected()
             R.id.editDone -> setEditing(false)
             R.id.editMusicPrompt -> openNotificationAccess()
             R.id.editWeatherPrompt -> askForLocation()
@@ -342,8 +342,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val shown = items.take(max)
         val showAddSlot = viewModel.homeEditing && items.size < max
         val rowHeight = rowHeight()
+        // Only the rows in use, so the apps sit right above Other apps; the grid is bottom-aligned
+        val used = shown.size + if (showAddSlot) 1 else 0
+        val drawnRows = (used + HomeApps.COLUMNS - 1) / HomeApps.COLUMNS
 
-        for (r in 0 until rows) {
+        for (r in 0 until drawnRows) {
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight)
@@ -419,7 +422,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     /** Rows are 72dp, smaller when the grid area is too short for them (landscape, big fonts). */
     private fun rowHeight(): Int {
-        val full = 72.dpToPx()
+        val full = 92.dpToPx()
         val available = _binding?.homeGrid?.height ?: 0
         return if (available > 0) min(full, available / prefs.gridRows) else full
     }
@@ -506,8 +509,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.editHint.text = items.getOrNull(selected)
             ?.let { getString(R.string.home_edit_moving, it.label) }
             ?: getString(R.string.home_edit_hint)
-        // With an app picked up, the middle button renames it instead of adding apps
-        binding.editAdd.setText(if (selected in items.indices) R.string.home_edit_rename else R.string.home_edit_add)
+        // Rename shows only with an app picked up; the dashed + slot adds apps
+        binding.editAdd.isVisible = selected in items.indices
         binding.editMusicPrompt.isVisible = editing && (prefs.showPlayer || prefs.showNotices) &&
                 !MediaNotificationListener.isEnabled(requireContext())
         binding.editWeatherPrompt.isVisible = editing && prefs.showWeather && !Weather.hasPermission(requireContext())

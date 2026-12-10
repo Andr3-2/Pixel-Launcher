@@ -199,6 +199,8 @@
     <string name="weather_thunder">Trovoada</string>
     <string name="calendar_widget">Widget de agenda</string>
     <string name="checklist_widget">Widget de tarefas</string>
+    <string name="settings_app_list">Lista de apps</string>
+    <string name="settings_launcher">Launcher</string>
     <string name="widget_today">Hoje</string>
     <string name="widget_checklist">Tarefas</string>
     <string name="widget_checklist_add">Adicionar uma tarefa</string>

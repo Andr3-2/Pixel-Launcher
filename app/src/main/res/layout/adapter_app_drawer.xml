@@ -6,13 +6,25 @@
     android:layout_height="wrap_content"
     android:animateLayoutChanges="true">
 
+    <!-- Pixel icon, loaded off the main thread -->
+    <ImageView
+        android:id="@+id/appIcon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="24dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        app:tint="?attr/primaryColor" />
+
     <TextView
         android:id="@+id/appTitle"
         style="@style/TextLarge"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:maxLines="1"
-        android:paddingHorizontal="24dp"
+        android:paddingStart="68dp"
+        android:paddingEnd="24dp"
         android:paddingVertical="@dimen/app_padding_vertical"
         android:text="@string/app" />
 

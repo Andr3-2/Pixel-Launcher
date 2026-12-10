@@ -29,7 +29,7 @@ object WidgetRules {
         (tasks.indices.filter { !tasks[it].done } + tasks.indices.filter { tasks[it].done }).take(MAX_ROWS)
 
     /** Widgets need their row plus a usable grid: below this many dp per grid row they step aside. */
-    const val MIN_GRID_ROW_DP = 64
+    const val MIN_GRID_ROW_DP = 84
 
     fun widgetsFit(budgetPx: Int, widgetRowPx: Int, gridRows: Int, minRowPx: Int): Boolean =
         budgetPx - widgetRowPx >= gridRows * minRowPx

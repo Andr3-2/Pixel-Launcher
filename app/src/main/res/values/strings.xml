@@ -128,6 +128,8 @@
     <string name="weather_thunder">Thunderstorm</string>
     <string name="calendar_widget">Calendar widget</string>
     <string name="checklist_widget">Checklist widget</string>
+    <string name="settings_app_list">App list</string>
+    <string name="settings_launcher">Launcher</string>
     <string name="widget_today">Today</string>
     <string name="widget_checklist">Checklist</string>
     <string name="widget_checklist_add">Add a task</string>

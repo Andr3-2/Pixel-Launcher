@@ -58,6 +58,7 @@
                     style="@style/TextSmall"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pixel_button"
                     android:gravity="center"
@@ -69,11 +70,12 @@
                     style="@style/TextSmall"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginHorizontal="8dp"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pixel_button"
                     android:gravity="center"
-                    android:text="@string/home_edit_add"
+                    android:text="@string/home_edit_rename"
+                    android:visibility="gone"
                     android:textColor="@drawable/text_colors_pixel_button" />
 
                 <TextView
@@ -200,30 +202,12 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Calls and messages: up to 3 rows, built in code; gone when there are none -->
-        <LinearLayout
-            android:id="@+id/noticeList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="vertical"
-            android:visibility="gone"
-            tools:visibility="visible" />
-
-        <!-- App grid: 4 columns, fixed rows, never scrolls. Rows are added in code. -->
-        <LinearLayout
-            android:id="@+id/homeGrid"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical" />
         <!-- Widgets: calendar and checklist side by side; one alone takes the full width -->
         <LinearLayout
             android:id="@+id/widgetRow"
             android:layout_width="match_parent"
             android:layout_height="132dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal"
             android:visibility="gone"
             tools:visibility="visible">
@@ -304,12 +288,22 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Calls and messages: up to 3 rows, built in code; gone when there are none -->
+        <LinearLayout
+            android:id="@+id/noticeList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <!-- Music player: shown only while a media session exists -->
         <LinearLayout
             android:id="@+id/playerBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_pixel_box"
             android:orientation="vertical"
             android:paddingHorizontal="12dp"
@@ -404,6 +398,16 @@
                 android:layout_marginTop="8dp" />
         </LinearLayout>
 
+        <!-- App grid: 4 columns, fixed rows, never scrolls, kept at the bottom above Other apps. Rows are added in code. -->
+        <LinearLayout
+            android:id="@+id/homeGrid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="bottom"
+            android:layout_weight="1"
+            android:orientation="vertical" />
         <TextView
             android:id="@+id/firstRunTips"
             style="@style/TextSmall"

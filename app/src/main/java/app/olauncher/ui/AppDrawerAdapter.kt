@@ -24,6 +24,12 @@ import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.hideKeyboard
 import app.olauncher.helper.isSystemApp
 import app.olauncher.helper.showKeyboard
+import app.olauncher.helper.PixelIcons
+import app.olauncher.helper.dpToPx
+import app.olauncher.data.HomeItem
+import app.olauncher.data.Prefs
+import android.graphics.drawable.BitmapDrawable
+import java.util.concurrent.Executors
 
 class AppDrawerAdapter(
     private var flag: Int,
@@ -219,6 +225,37 @@ class AppDrawerAdapter(
 
     class ViewHolder(private val binding: AdapterAppDrawerBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        /** Shows the app's pixel icon, from the same cache as Home; rows that scrolled on ignore late results. */
+        private fun loadIcon(appModel: AppModel) {
+            val icon = binding.appIcon
+            val item = HomeItem.from(appModel)
+            icon.setImageDrawable(null)
+            icon.tag = item?.key
+            if (item == null) return
+            val context = icon.context.applicationContext
+            val detail = Prefs(context).iconDetail
+            ICON_LOADER.execute {
+                val bitmap = PixelIcons.get(context, item, detail) ?: return@execute
+                icon.post {
+                    if (icon.tag != item.key) return@post
+                    val scale = (ICON_SIZE_DP.dpToPx() / detail).coerceAtLeast(1)
+                    icon.layoutParams = icon.layoutParams.apply {
+                        width = detail * scale
+                        height = detail * scale
+                    }
+                    icon.setImageDrawable(BitmapDrawable(icon.resources, bitmap).apply {
+                        isFilterBitmap = false
+                        setAntiAlias(false)
+                    })
+                }
+            }
+        }
+
+        companion object {
+            private const val ICON_SIZE_DP = 28
+            private val ICON_LOADER = Executors.newFixedThreadPool(2)
+        }
+
         fun bind(
             flag: Int,
             appLabelGravity: Int,
@@ -241,6 +278,7 @@ class AppDrawerAdapter(
             }
             appTitle.gravity = appLabelGravity
             otherProfileIndicator.isVisible = appModel.user != myUserHandle
+            loadIcon(appModel)
 
             appTitle.setOnClickListener { clickListener(appModel) }
 
