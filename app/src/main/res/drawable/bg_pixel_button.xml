@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outlined button that fills with ink while pressed -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_pixel_box_filled" android:state_pressed="true" />
+    <item android:drawable="@drawable/bg_pixel_box" />
+</selector>

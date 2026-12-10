@@ -19,6 +19,8 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
+import app.olauncher.data.HomeItem
+import app.olauncher.helper.HomeApps
 import app.olauncher.data.Prefs
 import app.olauncher.helper.SingleLiveEvent
 import app.olauncher.helper.WallpaperWorker
@@ -59,6 +61,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val privateSpaceApps = MutableLiveData<List<AppModel>?>()
     val privateSpaceLocked = MutableLiveData<Boolean>()
     val privateSpaceAvailable = MutableLiveData<Boolean>()
+
+    // Home edit mode survives a trip to the drawer (Add apps) and back
+    var homeEditing = false
 
     // Suppress backToHomeScreen during Private Space lock/unlock auth
     var isPrivateSpaceToggling = false
@@ -102,7 +107,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Constants.FLAG_SET_CLOCK_APP -> saveClockApp(appModel)
             Constants.FLAG_SET_CALENDAR_APP -> saveCalendarApp(appModel)
             Constants.FLAG_SET_SCREEN_TIME_APP -> saveScreenTimeApp(appModel)
+            Constants.FLAG_ADD_HOME_APP -> addHomeApp(appModel)
         }
+    }
+
+    private fun addHomeApp(appModel: AppModel) {
+        val item = HomeItem.from(appModel) ?: return
+        val items = HomeApps.load(appContext, prefs)
+        when {
+            items.any { it.key == item.key } -> appContext.showToast(appContext.getString(R.string.home_already_added))
+            items.size >= HomeApps.max(prefs) -> appContext.showToast(appContext.getString(R.string.home_full))
+            else -> {
+                items.add(item)
+                HomeApps.save(prefs, items)
+            }
+        }
+        refreshHome(false)
     }
 
     private fun launchShortcut(appModel: AppModel.PinnedShortcut) {

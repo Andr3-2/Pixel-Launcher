@@ -46,6 +46,8 @@ class Prefs(context: Context) {
     private val TYPEFACE = "TYPEFACE"
     private val LOCK_ART = "LOCK_ART"
     private val TINT_WALLPAPER_KEY = "TINT_WALLPAPER_KEY"
+    private val HOME_ITEMS = "HOME_ITEMS"
+    private val GRID_ROWS = "GRID_ROWS"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -247,6 +249,16 @@ class Prefs(context: Context) {
     var tintWallpaperKey: String
         get() = prefs.getString(TINT_WALLPAPER_KEY, "").toString()
         set(value) = prefs.edit { putString(TINT_WALLPAPER_KEY, value) }
+
+    /** Ordered home grid apps as JSON, or null before the first load (then the old 8 slots are migrated). */
+    var homeItemsJson: String?
+        get() = prefs.getString(HOME_ITEMS, null)
+        set(value) = prefs.edit { putString(HOME_ITEMS, value) }
+
+    /** Rows in the 4-column home grid, 2 to 5. */
+    var gridRows: Int
+        get() = prefs.getInt(GRID_ROWS, 4).coerceIn(2, 5)
+        set(value) = prefs.edit { putInt(GRID_ROWS, value.coerceIn(2, 5)) }
 
     // Home button for recents feature disabled
     // var homeButtonShowRecents: Boolean

@@ -124,7 +124,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:paddingVertical="8dp"
-                        android:text="@string/apps_on_home_screen"
+                        android:text="@string/home_grid_rows"
                         android:textColor="?attr/primaryColor" />
 
                     <TextView

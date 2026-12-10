@@ -78,7 +78,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         componentName = ComponentName(requireContext(), DeviceAdmin::class.java)
         checkAdminPermission()
 
-        binding.homeAppsNum.text = prefs.homeAppsNum.toString()
+        binding.homeAppsNum.text = prefs.gridRows.toString()
         populateProMessage()
         populateKeyboardText()
         populateScreenTimeOnOff()
@@ -239,7 +239,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private fun showHomeAppsNumMenu(anchor: View) {
         anchor.showPopupMenu(
             configure = { menu ->
-                for (num in 0..8) menu.add(Menu.NONE, num, num, num.toString())
+                for (num in 2..5) menu.add(Menu.NONE, num, num, num.toString())
             }
         ) { item -> updateHomeAppsNum(item.itemId) }
     }
@@ -474,7 +474,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun updateHomeAppsNum(num: Int) {
         binding.homeAppsNum.text = num.toString()
-        prefs.homeAppsNum = num
+        prefs.gridRows = num
         viewModel.refreshHome(true)
     }
 
