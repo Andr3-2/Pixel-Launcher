@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cloud on an 8 x 8 pixel grid, in the ink colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="8"
+    android:viewportHeight="8">
+    <path
+        android:fillColor="?attr/primaryColor"
+        android:pathData="M3,2h3v1h-3z M1,3h6v1h-6z M0,4h8v2h-8z M1,6h6v1h-6z" />
+</vector>

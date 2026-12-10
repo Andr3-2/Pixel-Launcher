@@ -50,6 +50,8 @@ class Prefs(context: Context) {
     private val ICON_DETAIL = "ICON_DETAIL"
     private val SHOW_PLAYER = "SHOW_PLAYER"
     private val SHOW_NOTICES = "SHOW_NOTICES"
+    private val SHOW_WEATHER = "SHOW_WEATHER"
+    private val WEATHER_CACHE = "WEATHER_CACHE"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -265,6 +267,16 @@ class Prefs(context: Context) {
     var showNotices: Boolean
         get() = prefs.getBoolean(SHOW_NOTICES, true)
         set(value) = prefs.edit { putBoolean(SHOW_NOTICES, value) }
+
+    /** Weather lines in the info box (needs rough location). */
+    var showWeather: Boolean
+        get() = prefs.getBoolean(SHOW_WEATHER, true)
+        set(value) = prefs.edit { putBoolean(SHOW_WEATHER, value) }
+
+    /** Last weather from Open-Meteo, as JSON (see WeatherNow). */
+    var weatherCache: String?
+        get() = prefs.getString(WEATHER_CACHE, null)
+        set(value) = prefs.edit { putString(WEATHER_CACHE, value) }
 
     /** Rows in the 4-column home grid, 2 to 5. */
     var gridRows: Int

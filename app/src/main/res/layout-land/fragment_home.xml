@@ -99,15 +99,28 @@
                 android:textColor="@drawable/text_colors_pixel_button"
                 android:visibility="gone"
                 tools:visibility="visible" />
+            <TextView
+                android:id="@+id/editWeatherPrompt"
+                style="@style/TextSmall"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_pixel_button"
+                android:gravity="center"
+                android:text="@string/weather_allow"
+                android:textColor="@drawable/text_colors_pixel_button"
+                android:visibility="gone"
+                tools:visibility="visible" />
         </LinearLayout>
 
-        <!-- Info box: clock and date -->
+        <!-- Info box: clock on the left; date, weather and place on the right -->
         <LinearLayout
             android:id="@+id/dateTimeLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pixel_box"
-            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="16dp"
             android:paddingVertical="12dp"
             android:visibility="gone"
@@ -124,14 +137,67 @@
                 android:textSize="@dimen/time_size"
                 tools:text="02:34" />
 
-            <TextView
-                android:id="@+id/date"
-                style="@style/TextDefault"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColor="?attr/primaryColor"
-                android:textSize="@dimen/date_size"
-                tools:text="Thu, 30 Dec" />
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/date"
+                    style="@style/TextDefault"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/primaryColor"
+                    android:textSize="@dimen/date_size"
+                    tools:text="Thu, 30 Dec" />
+
+                <LinearLayout
+                    android:id="@+id/weatherLine"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:id="@+id/weatherIcon"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginTop="2dp"
+                        android:importantForAccessibility="no"
+                        tools:src="@drawable/ic_pixel_partly_cloudy" />
+
+                    <TextView
+                        android:id="@+id/weatherText"
+                        style="@style/TextSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="?attr/primaryColor"
+                        tools:text="18° · Partly cloudy" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/weatherPlace"
+                    style="@style/TextSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="?attr/primaryColorTrans80"
+                    android:visibility="gone"
+                    tools:text="Lisbon · 21 / 12"
+                    tools:visibility="visible" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Calls and messages: up to 3 rows, built in code; gone when there are none -->

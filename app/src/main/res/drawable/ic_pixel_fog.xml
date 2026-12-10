@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fog on an 8 x 8 pixel grid, in the ink colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="8"
+    android:viewportHeight="8">
+    <path
+        android:fillColor="?attr/primaryColor"
+        android:pathData="M0,1h6v1h-6z M2,3h6v1h-6z M0,5h6v1h-6z M2,7h6v1h-6z" />
+</vector>

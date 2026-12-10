@@ -23,6 +23,7 @@ import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
@@ -49,6 +50,8 @@ import app.olauncher.helper.NoticeRules
 import app.olauncher.helper.Notices
 import app.olauncher.helper.createDialog
 import app.olauncher.helper.PixelIcons
+import app.olauncher.helper.Weather
+import app.olauncher.helper.WeatherRules
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getUserHandleFromString
@@ -89,6 +92,14 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private var loadJob: Job? = null
     private var player: HomePlayer? = null
     private var notices: List<Notice> = emptyList()
+    private var weatherJob: Job? = null
+
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (_binding == null) return@registerForActivityResult
+        if (granted) refreshWeather(force = true)
+        else requireContext().showToast(R.string.weather_permission_denied)
+        renderEditMode()
+    }
 
     /** In edit mode, the index of the app picked up to move, or -1. */
     private var selected = -1
@@ -153,6 +164,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         super.onResume()
         populateHomeScreen()
         viewModel.isOlauncherDefault()
+        refreshWeather()
         if (prefs.showStatusBar) showStatusBar()
         else hideStatusBar()
     }
@@ -168,6 +180,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             R.id.editAdd -> if (selected in items.indices) renameSelected() else openAddApps()
             R.id.editDone -> setEditing(false)
             R.id.editMusicPrompt -> openNotificationAccess()
+            R.id.editWeatherPrompt -> askForLocation()
         }
     }
 
@@ -252,6 +265,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.editAdd.setOnClickListener(this)
         binding.editDone.setOnClickListener(this)
         binding.editMusicPrompt.setOnClickListener(this)
+        binding.editWeatherPrompt.setOnClickListener(this)
     }
 
     private fun populateDateTime() {
@@ -270,6 +284,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 dateText = getString(R.string.day_battery, dateText, battery)
         }
         binding.date.text = dateText.replace(".,", ",")
+        renderWeather()
     }
 
     // ---- Home grid ----
@@ -477,8 +492,69 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.editAdd.setText(if (selected in items.indices) R.string.home_edit_rename else R.string.home_edit_add)
         binding.editMusicPrompt.isVisible = editing && (prefs.showPlayer || prefs.showNotices) &&
                 !MediaNotificationListener.isEnabled(requireContext())
+        binding.editWeatherPrompt.isVisible = editing && prefs.showWeather && !Weather.hasPermission(requireContext())
         player?.enabled = !editing && prefs.showPlayer
         renderNotices()
+    }
+
+    // ---- Weather ----
+
+    private fun askForLocation() {
+        requireContext().showToast(getString(R.string.weather_permission_reason), Toast.LENGTH_LONG)
+        locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
+
+    /** Fetches weather when Home is shown and the last fetch is over 30 minutes old. */
+    private fun refreshWeather(force: Boolean = false) {
+        if (!prefs.showWeather || !Weather.hasPermission(requireContext())) return
+        if (weatherJob?.isActive == true) return
+        val cached = Weather.cached(prefs)
+        if (!force && cached != null && !WeatherRules.isStale(cached.fetchedAt, System.currentTimeMillis())) return
+        val context = requireContext().applicationContext
+        weatherJob = viewLifecycleOwner.lifecycleScope.launch {
+            if (Weather.refresh(context, prefs) != null) renderWeather()
+        }
+    }
+
+    private fun renderWeather() {
+        if (_binding == null) return
+        val weather = Weather.cached(prefs)?.takeIf {
+            prefs.showWeather && Weather.hasPermission(requireContext()) &&
+                    !WeatherRules.isTooOld(it.fetchedAt, System.currentTimeMillis())
+        }
+        binding.weatherLine.isVisible = weather != null
+        binding.weatherPlace.isVisible = weather != null
+        if (weather == null) return
+        val condition = WeatherRules.condition(weather.code)
+        binding.weatherIcon.setImageResource(weatherIcon(condition, weather.isDay))
+        binding.weatherText.text = getString(R.string.weather_line, weather.temperature, getString(weatherLabel(condition)))
+        binding.weatherPlace.text = weather.city
+            ?.let { getString(R.string.weather_place, it, weather.high, weather.low) }
+            ?: getString(R.string.weather_high_low, weather.high, weather.low)
+    }
+
+    private fun weatherIcon(condition: WeatherRules.Condition, isDay: Boolean): Int = when (condition) {
+        WeatherRules.Condition.CLEAR, WeatherRules.Condition.MAINLY_CLEAR ->
+            if (isDay) R.drawable.ic_pixel_sun else R.drawable.ic_pixel_moon
+        WeatherRules.Condition.PARTLY_CLOUDY -> if (isDay) R.drawable.ic_pixel_partly_cloudy else R.drawable.ic_pixel_cloud
+        WeatherRules.Condition.FOG -> R.drawable.ic_pixel_fog
+        WeatherRules.Condition.DRIZZLE, WeatherRules.Condition.RAIN, WeatherRules.Condition.SHOWERS -> R.drawable.ic_pixel_rain
+        WeatherRules.Condition.SNOW -> R.drawable.ic_pixel_snow
+        WeatherRules.Condition.THUNDER -> R.drawable.ic_pixel_storm
+        else -> R.drawable.ic_pixel_cloud
+    }
+
+    private fun weatherLabel(condition: WeatherRules.Condition): Int = when (condition) {
+        WeatherRules.Condition.CLEAR -> R.string.weather_clear
+        WeatherRules.Condition.MAINLY_CLEAR -> R.string.weather_mainly_clear
+        WeatherRules.Condition.PARTLY_CLOUDY -> R.string.weather_partly_cloudy
+        WeatherRules.Condition.FOG -> R.string.weather_fog
+        WeatherRules.Condition.DRIZZLE -> R.string.weather_drizzle
+        WeatherRules.Condition.RAIN -> R.string.weather_rain
+        WeatherRules.Condition.SHOWERS -> R.string.weather_showers
+        WeatherRules.Condition.SNOW -> R.string.weather_snow
+        WeatherRules.Condition.THUNDER -> R.string.weather_thunder
+        else -> R.string.weather_overcast
     }
 
     // ---- Calls and messages ----

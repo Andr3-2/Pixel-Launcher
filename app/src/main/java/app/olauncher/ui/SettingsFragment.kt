@@ -128,6 +128,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.iconDetailText -> showIconDetailMenu(view)
             R.id.musicPlayer -> toggleMusicPlayer()
             R.id.callsAndMessages -> toggleCallsAndMessages()
+            R.id.weatherToggle -> toggleWeather()
             R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
 
@@ -205,6 +206,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.iconDetailText.setOnClickListener(this)
         binding.musicPlayer.setOnClickListener(this)
         binding.callsAndMessages.setOnClickListener(this)
+        binding.weatherToggle.setOnClickListener(this)
         binding.lockArtText.setOnClickListener(this)
         binding.textSizeValue.setOnClickListener(this)
         binding.boldFont.setOnClickListener(this)
@@ -355,6 +357,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             binding.swipeRightApp.setTextColor(requireContext().getColorFromAttr(R.attr.primaryColorTrans50))
             requireContext().showToast(getString(R.string.swipe_right_app_disabled))
         }
+    }
+
+    private fun toggleWeather() {
+        prefs.showWeather = !prefs.showWeather
+        binding.weatherToggle.text = getString(if (prefs.showWeather) R.string.on else R.string.off)
     }
 
     private fun toggleCallsAndMessages() {
@@ -660,6 +667,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.iconDetailText.text = iconDetailLabel(prefs.iconDetail)
         binding.musicPlayer.text = getString(if (prefs.showPlayer) R.string.on else R.string.off)
         binding.callsAndMessages.text = getString(if (prefs.showNotices) R.string.on else R.string.off)
+        binding.weatherToggle.text = getString(if (prefs.showWeather) R.string.on else R.string.off)
         // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
         binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
     }
