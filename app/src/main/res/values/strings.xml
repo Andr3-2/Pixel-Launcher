@@ -107,6 +107,17 @@
     <string name="icon_detail">Icon detail</string>
     <string name="icon_detail_chunky">Chunky</string>
     <string name="icon_detail_pixels">%1$d px</string>
+    <string name="music_player">Music player</string>
+    <string name="player_playing">Playing</string>
+    <string name="player_paused">Paused</string>
+    <string name="player_subtitle">%1$s · %2$s</string>
+    <string name="player_unknown_title">Unknown track</string>
+    <string name="player_previous">Previous track</string>
+    <string name="player_next">Next track</string>
+    <string name="player_play_pause">Play or pause</string>
+    <string name="player_stop">Stop and hide the player</string>
+    <string name="player_allow_access">Allow notification access for music</string>
+    <string name="player_access_explained">The music player reads what is playing from media notifications. Turn on access for Olauncher.</string>
     <string name="system_default">System</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>

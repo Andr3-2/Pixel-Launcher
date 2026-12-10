@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Next track on an 8 x 8 pixel grid, in the ink colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="8"
+    android:viewportHeight="8">
+    <path
+        android:fillColor="?attr/primaryColor"
+        android:pathData="M0,0h2v8h-2z M2,1h2v6h-2z M4,2h1v4h-1z M5,3h1v2h-1z M6,0h2v8h-2z" />
+</vector>

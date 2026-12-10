@@ -2,11 +2,13 @@ package app.olauncher.ui
 
 import android.app.admin.DevicePolicyManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -50,6 +52,7 @@ import app.olauncher.helper.openCameraApp
 import app.olauncher.helper.openDialerApp
 import app.olauncher.helper.showKeyboard
 import app.olauncher.helper.showToast
+import app.olauncher.listener.MediaNotificationListener
 import app.olauncher.listener.OnSwipeTouchListener
 import app.olauncher.listener.ViewSwipeTouchListener
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +81,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private var icons: Map<String, Bitmap?> = emptyMap()
     private var iconDetail = PixelIcons.DEFAULT_DETAIL
     private var loadJob: Job? = null
+    private var player: HomePlayer? = null
 
     /** In edit mode, the index of the app picked up to move, or -1. */
     private var selected = -1
@@ -112,10 +116,24 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             if (bottom - top != oldBottom - oldTop) grid.post { applyRowHeights() }
         }
 
+        player = HomePlayer(requireContext(), binding, viewLifecycleOwner.lifecycleScope) {
+            binding.homeGrid.post { applyRowHeights() }
+        }
+
         initObservers()
         initSwipeTouchListener()
         initClickListeners()
         renderEditMode()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        player?.start()
+    }
+
+    override fun onStop() {
+        player?.stop()
+        super.onStop()
     }
 
     override fun onResume() {
@@ -136,6 +154,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             R.id.editTheme -> openSettings()
             R.id.editAdd -> if (selected in items.indices) renameSelected() else openAddApps()
             R.id.editDone -> setEditing(false)
+            R.id.editMusicPrompt -> openNotificationAccess()
         }
     }
 
@@ -219,6 +238,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         binding.editTheme.setOnClickListener(this)
         binding.editAdd.setOnClickListener(this)
         binding.editDone.setOnClickListener(this)
+        binding.editMusicPrompt.setOnClickListener(this)
     }
 
     private fun populateDateTime() {
@@ -442,6 +462,28 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             ?: getString(R.string.home_edit_hint)
         // With an app picked up, the middle button renames it instead of adding apps
         binding.editAdd.setText(if (selected in items.indices) R.string.home_edit_rename else R.string.home_edit_add)
+        binding.editMusicPrompt.isVisible = editing && prefs.showPlayer &&
+                !MediaNotificationListener.isEnabled(requireContext())
+        player?.enabled = !editing && prefs.showPlayer
+    }
+
+    /** Opens the system screen where Olauncher can be given notification access, for the player. */
+    private fun openNotificationAccess() {
+        requireContext().showToast(getString(R.string.player_access_explained))
+        val component = MediaNotificationListener.component(requireContext())
+        val detail = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
+        else null
+        val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+        try {
+            startActivity(detail ?: list)
+        } catch (_: Exception) {
+            try {
+                startActivity(list)
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun renameSelected() {
@@ -752,6 +794,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     override fun onDestroyView() {
         super.onDestroyView()
         loadJob?.cancel()
+        player?.stop()
+        player = null
         _binding = null
     }
 }

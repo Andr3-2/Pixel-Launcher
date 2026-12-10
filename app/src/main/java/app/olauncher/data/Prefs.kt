@@ -48,6 +48,7 @@ class Prefs(context: Context) {
     private val HOME_ITEMS = "HOME_ITEMS"
     private val GRID_ROWS = "GRID_ROWS"
     private val ICON_DETAIL = "ICON_DETAIL"
+    private val SHOW_PLAYER = "SHOW_PLAYER"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -254,6 +255,10 @@ class Prefs(context: Context) {
     var iconDetail: Int
         get() = prefs.getInt(ICON_DETAIL, 16).let { if (it in listOf(8, 12, 16, 24)) it else 16 }
         set(value) = prefs.edit { putInt(ICON_DETAIL, value) }
+
+    var showPlayer: Boolean
+        get() = prefs.getBoolean(SHOW_PLAYER, true)
+        set(value) = prefs.edit { putBoolean(SHOW_PLAYER, value) }
 
     /** Rows in the 4-column home grid, 2 to 5. */
     var gridRows: Int

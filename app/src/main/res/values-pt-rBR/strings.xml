@@ -178,4 +178,15 @@
     <string name="icon_detail">Detalhe dos ícones</string>
     <string name="icon_detail_chunky">Grosso</string>
     <string name="icon_detail_pixels">%1$d px</string>
+    <string name="music_player">Player de música</string>
+    <string name="player_playing">Tocando</string>
+    <string name="player_paused">Pausado</string>
+    <string name="player_subtitle">%1$s · %2$s</string>
+    <string name="player_unknown_title">Faixa desconhecida</string>
+    <string name="player_previous">Faixa anterior</string>
+    <string name="player_next">Próxima faixa</string>
+    <string name="player_play_pause">Tocar ou pausar</string>
+    <string name="player_stop">Parar e esconder o player</string>
+    <string name="player_allow_access">Permitir acesso às notificações para música</string>
+    <string name="player_access_explained">O player de música lê o que está tocando nas notificações de mídia. Ative o acesso para o Olauncher.</string>
 </resources><!-- Portuguese -->
