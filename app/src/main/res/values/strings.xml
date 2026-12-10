@@ -97,6 +97,8 @@
     <string name="home_full">Home is full. Remove an app or add a grid row first.</string>
     <string name="home_already_added">Already on home</string>
     <string name="home_grid_rows">Home grid rows</string>
+    <string name="drawer_search_hint">Search apps</string>
+    <string name="drawer_scroll_bar">Scroll bar</string>
     <string name="system_default">System</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>

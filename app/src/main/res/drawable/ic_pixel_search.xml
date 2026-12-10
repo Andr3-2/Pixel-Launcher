@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixel magnifier on a 12 x 12 grid. Tint it with the ink colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="12"
+    android:viewportHeight="12">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,1h4v1h-4z M2,2h1v1h-1z M7,2h1v1h-1z M1,3h1v4h-1z M8,3h1v4h-1z M2,7h1v1h-1z M7,7h1v1h-1z M3,8h4v1h-4z M8,8h1v1h-1z M8,9h2v1h-2z M9,10h2v1h-2z M10,11h2v1h-2z" />
+</vector>

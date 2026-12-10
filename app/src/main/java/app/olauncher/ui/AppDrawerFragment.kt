@@ -36,6 +36,9 @@ import app.olauncher.helper.showKeyboard
 import app.olauncher.helper.showToast
 import app.olauncher.helper.uninstall
 
+/** How far, in dp, to keep pushing up at the end of the list before the drawer closes. */
+private const val END_SWIPE_DP = 60
+
 class AppDrawerFragment : BaseFragment() {
 
     private lateinit var prefs: Prefs
@@ -50,6 +53,9 @@ class AppDrawerFragment : BaseFragment() {
     private var currentPrivateSpaceApps: List<AppModel>? = null
     private var currentPrivateSpaceLocked: Boolean = true
     private var currentPrivateSpaceAvailable: Boolean = false
+
+    /** Upward drag past the end of the list, in px, within the current drag. */
+    private var endOverScroll = 0
 
     private val viewModel: MainViewModel by activityViewModels()
     private var _binding: FragmentAppDrawerBinding? = null
@@ -246,8 +252,18 @@ class AppDrawerFragment : BaseFragment() {
             ): Int {
                 val scrollRange = super.scrollVerticallyBy(dx, recycler, state)
                 val overScroll = dx - scrollRange
-                if (overScroll < -10 && binding.recyclerView.scrollState == RecyclerView.SCROLL_STATE_DRAGGING)
-                    checkMessageAndExit()
+                if (binding.recyclerView.scrollState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    // Pulling down at the top always returns home
+                    if (overScroll < -10) checkMessageAndExit()
+                    // Pushing up only returns home once the list is at its end
+                    if (overScroll > 0) {
+                        endOverScroll += overScroll
+                        if (endOverScroll > END_SWIPE_DP * resources.displayMetrics.density) {
+                            endOverScroll = 0
+                            checkMessageAndExit()
+                        }
+                    } else endOverScroll = 0
+                }
                 return scrollRange
             }
         }
@@ -256,6 +272,8 @@ class AppDrawerFragment : BaseFragment() {
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addOnScrollListener(getRecyclerViewOnScrollListener())
         binding.recyclerView.itemAnimator = null
+        binding.scrollBar.attach(binding.recyclerView)
+        binding.scrollBar.onDragStart = { binding.search.hideKeyboard() }
         if (requireContext().isEinkDisplay())
             binding.recyclerView.overScrollMode = View.OVER_SCROLL_NEVER
         else if (requireContext().isSystemAnimationsDisabled().not())
@@ -342,6 +360,7 @@ class AppDrawerFragment : BaseFragment() {
                 when (newState) {
 
                     RecyclerView.SCROLL_STATE_DRAGGING -> {
+                        endOverScroll = 0
                         onTop = !recyclerView.canScrollVertically(-1)
                         if (onTop)
                             binding.search.hideKeyboard()
