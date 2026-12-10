@@ -88,6 +88,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         // populateHomeButtonRecents()
         populateAppThemeText()
         populatePixelLook()
+        buildSwatchesAndPreviews()
         populateTextSize()
         populateBoldFont()
         populateSwipeApps()
@@ -480,15 +481,48 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             tints.forEachIndexed { i, tint -> menu.add(Menu.NONE, i, i, tint.label) }
             menu.add(Menu.NONE, tints.size, tints.size, getString(R.string.original_theme))
         }) { item ->
-            val id = tints.getOrNull(item.itemId)?.id ?: PixelTheme.TINT_NONE
-            if (id == prefs.tint) return@showPopupMenu
-            prefs.tint = id
-            if (id == PixelTheme.TINT_NONE) {
-                // Back to Olauncher's look: a plain black or white wallpaper to match
-                setPlainWallpaper(prefs.appTheme)
-            } else viewModel.applyTintWallpapers()
-            requireActivity().recreate()
+            applyTint(tints.getOrNull(item.itemId)?.id ?: PixelTheme.TINT_NONE)
         }
+    }
+
+    private fun applyTint(id: String) {
+        if (id == prefs.tint) return
+        prefs.tint = id
+        if (id == PixelTheme.TINT_NONE) {
+            // Back to Olauncher's look: a plain black or white wallpaper to match
+            setPlainWallpaper(prefs.appTheme)
+        } else viewModel.applyTintWallpapers()
+        requireActivity().recreate()
+    }
+
+    private var lockPreview: ThemePreview? = null
+
+    /** Tint swatches in rows of 4, then side-by-side lock and home previews. */
+    private fun buildSwatchesAndPreviews() {
+        val context = requireContext()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        PixelTheme.tints.chunked(4).forEachIndexed { r, rowTints ->
+            val row = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                if (r > 0) setPadding(0, gap, 0, 0)
+            }
+            rowTints.forEachIndexed { c, tint ->
+                val swatch = TintSwatch(context, tint).apply {
+                    isSelected = tint.id == prefs.tint
+                    setOnClickListener { applyTint(tint.id) }
+                }
+                row.addView(swatch, android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (c > 0) marginStart = gap
+                })
+            }
+            binding.tintSwatches.addView(row)
+        }
+        val previews = binding.themePreviews
+        lockPreview = ThemePreview(context, lock = true)
+        previews.addView(lockPreview, android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        previews.addView(ThemePreview(context, lock = false), android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginStart = gap * 2
+        })
     }
 
     private fun showTypefaceMenu(anchor: View) {
@@ -513,6 +547,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             if (id == prefs.lockArt) return@showPopupMenu
             prefs.lockArt = id
             viewModel.applyTintWallpapers()
+            lockPreview?.art = id
             populatePixelLook()
         }
     }

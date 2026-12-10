@@ -201,6 +201,9 @@
     <string name="checklist_widget">Widget de tarefas</string>
     <string name="settings_app_list">Lista de apps</string>
     <string name="settings_launcher">Launcher</string>
+    <string name="theme_preview_lock">Prévia da tela de bloqueio</string>
+    <string name="theme_preview_home">Prévia da tela inicial</string>
+    <string name="theme_preview_unlock">Deslize para cima para desbloquear</string>
     <string name="widget_today">Hoje</string>
     <string name="widget_checklist">Tarefas</string>
     <string name="widget_checklist_add">Adicionar uma tarefa</string>

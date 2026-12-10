@@ -79,6 +79,24 @@
                         tools:text="@string/on" />
                 </FrameLayout>
 
+                <!-- Tint swatches, 2 rows of 4, and live lock and home previews; filled in code -->
+                <LinearLayout
+                    android:id="@+id/tintSwatches"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
+
+                <LinearLayout
+                    android:id="@+id/themePreviews"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="4dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="8dp" />
+
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

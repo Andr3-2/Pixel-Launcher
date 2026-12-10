@@ -130,6 +130,9 @@
     <string name="checklist_widget">Checklist widget</string>
     <string name="settings_app_list">App list</string>
     <string name="settings_launcher">Launcher</string>
+    <string name="theme_preview_lock">Lock screen preview</string>
+    <string name="theme_preview_home">Home preview</string>
+    <string name="theme_preview_unlock">Swipe up to unlock</string>
     <string name="widget_today">Today</string>
     <string name="widget_checklist">Checklist</string>
     <string name="widget_checklist_add">Add a task</string>
