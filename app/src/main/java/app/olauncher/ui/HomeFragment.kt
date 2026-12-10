@@ -19,7 +19,10 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.bundleOf
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -53,7 +56,7 @@ import java.util.Locale
 import kotlin.math.min
 
 /** Pixel icons are drawn this big, rounded down to a whole multiple of the icon size. */
-private const val ICON_SIZE_DP = 36
+private const val ICON_SIZE_DP = 40
 
 class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListener {
 
@@ -92,6 +95,13 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         deviceManager = context?.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, editBackCallback)
+        // Keep the info box below the status bar when it is showing (setting, or during a call)
+        val basePaddingTop = binding.homeContent.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.homeContent) { content, insets ->
+            val statusBar = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            content.updatePadding(top = maxOf(basePaddingTop, statusBar + 12.dpToPx()))
+            insets
+        }
         binding.homeGrid.addOnLayoutChangeListener { grid, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) grid.post { applyRowHeights() }
         }

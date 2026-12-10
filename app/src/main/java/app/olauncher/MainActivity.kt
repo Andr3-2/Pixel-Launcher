@@ -91,6 +91,24 @@ class MainActivity : AppCompatActivity() {
             // Paint the tint's ground ourselves, so screens look right whatever the wallpaper is.
             // The wallpaper itself only changes when a tint is picked in Settings.
             window.setBackgroundDrawable(ColorDrawable(it.ground))
+            // Cover the camera cutout too; otherwise the wallpaper shows in a strip at the top
+            // whenever the window is shrunk out of it (e.g. with the keyboard open)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P)
+                window.attributes = window.attributes.apply {
+                    layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            // Clear bars over the ground instead of the translucent grey scrim, still drawing behind them.
+            // Status bar icons follow the tint (windowLightStatusBar in the tint style).
+            @Suppress("DEPRECATION")
+            window.clearFlags(
+                android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or
+                    android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION
+            )
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+            @Suppress("DEPRECATION")
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = android.graphics.Color.TRANSPARENT
         }
         PixelTheme.typeface(prefs.typeface)?.let { theme.applyStyle(it.style, true) }
         if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
