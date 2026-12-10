@@ -21,9 +21,9 @@ import java.security.MessageDigest
  * rebuilds its icon. Call [get] off the main thread.
  */
 object PixelIcons {
-    /** Icon detail choices: 8 is "chunky", 16 the default. */
-    val DETAILS = listOf(8, 12, 16, 24)
-    const val DEFAULT_DETAIL = 16
+    /** Icon detail choices, in icon pixels; finer ones keep more of the real icon. */
+    val DETAILS = listOf(24, 32, 40, 48, 64)
+    const val DEFAULT_DETAIL = 32
 
     /** Bump when the pixelation changes so old cached files are not reused. */
     private const val VERSION = 1

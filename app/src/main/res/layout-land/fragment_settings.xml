@@ -110,17 +110,15 @@
                         android:paddingVertical="8dp"
                         android:text="@string/typeface"
                         android:textColor="?attr/primaryColor" />
-
-                    <TextView
-                        android:id="@+id/typefaceText"
-                        style="@style/TextSmallBold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
-                        tools:text="@string/on" />
                 </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/typefaceSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -135,17 +133,15 @@
                         android:paddingVertical="8dp"
                         android:text="@string/icon_detail"
                         android:textColor="?attr/primaryColor" />
-
-                    <TextView
-                        android:id="@+id/iconDetailText"
-                        style="@style/TextSmallBold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
-                        tools:text="@string/on" />
                 </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/iconDetailSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
 
                 <FrameLayout android:id="@+id/lockArtLayout"
                     android:layout_width="match_parent"
@@ -160,17 +156,15 @@
                         android:paddingVertical="8dp"
                         android:text="@string/lock_screen_art"
                         android:textColor="?attr/primaryColor" />
-
-                    <TextView
-                        android:id="@+id/lockArtText"
-                        style="@style/TextSmallBold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
-                        tools:text="@string/on" />
                 </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/lockArtSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -185,17 +179,15 @@
                         android:paddingVertical="8dp"
                         android:text="@string/text_size"
                         android:textColor="?attr/primaryColor" />
-
-                    <TextView
-                        android:id="@+id/textSizeValue"
-                        style="@style/TextSmallBold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
-                        tools:text="@string/on" />
                 </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/textSizeSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
 
                 <FrameLayout
                     android:layout_width="match_parent"
@@ -256,17 +248,15 @@
                         android:paddingVertical="8dp"
                         android:text="@string/home_grid_rows"
                         android:textColor="?attr/primaryColor" />
-
-                    <TextView
-                        android:id="@+id/homeAppsNum"
-                        style="@style/TextSmallBold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end|bottom"
-                        android:layout_marginEnd="4dp"
-                        android:padding="8dp"
-                        tools:text="@string/on" />
                 </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/gridRowsSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
 
                 <FrameLayout
                     android:layout_width="match_parent"

@@ -201,7 +201,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         isResumed = false
-        backToHomeScreen()
+        // Not while recreating for a new tint or typeface: stay on the screen that changed it
+        if (!isChangingConfigurations) backToHomeScreen()
         super.onStop()
     }
 

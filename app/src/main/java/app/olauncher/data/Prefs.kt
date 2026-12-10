@@ -257,9 +257,10 @@ class Prefs(context: Context) {
         get() = prefs.getString(HOME_ITEMS, null)
         set(value) = prefs.edit { putString(HOME_ITEMS, value) }
 
-    /** Pixel icon size in icon pixels: 8 (chunky), 12, 16 or 24. */
+    /** Pixel icon size in icon pixels, one of PixelIcons.DETAILS. */
     var iconDetail: Int
-        get() = prefs.getInt(ICON_DETAIL, 16).let { if (it in listOf(8, 12, 16, 24)) it else 16 }
+        get() = prefs.getInt(ICON_DETAIL, app.olauncher.helper.PixelIcons.DEFAULT_DETAIL)
+            .let { if (it in app.olauncher.helper.PixelIcons.DETAILS) it else app.olauncher.helper.PixelIcons.DEFAULT_DETAIL }
         set(value) = prefs.edit { putInt(ICON_DETAIL, value) }
 
     var showPlayer: Boolean

@@ -28,7 +28,6 @@ import app.olauncher.data.PixelTheme
 import app.olauncher.helper.PixelIcons
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogNotWorkingBinding
-import app.olauncher.databinding.DialogTextSizeBinding
 import app.olauncher.databinding.FragmentSettingsBinding
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.createDialog
@@ -81,7 +80,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         componentName = ComponentName(requireContext(), DeviceAdmin::class.java)
         checkAdminPermission()
 
-        binding.homeAppsNum.text = prefs.gridRows.toString()
         populateKeyboardText()
         populateLockSettings()
         // Home button for recents feature disabled
@@ -89,7 +87,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateAppThemeText()
         populatePixelLook()
         buildSwatchesAndPreviews()
-        populateTextSize()
         populateBoldFont()
         populateSwipeApps()
         initClickListeners()
@@ -104,17 +101,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             // Home button for recents feature disabled
             // R.id.homeButtonRecents -> toggleHomeButtonRecents()
             R.id.autoShowKeyboard -> toggleKeyboardText()
-            R.id.homeAppsNum -> showHomeAppsNumMenu(view)
-            R.id.appThemeText -> showTintMenu(view)
-            R.id.typefaceText -> showTypefaceMenu(view)
-            R.id.lockArtText -> showLockArtMenu(view)
-            R.id.iconDetailText -> showIconDetailMenu(view)
             R.id.musicPlayer -> toggleMusicPlayer()
             R.id.callsAndMessages -> toggleCallsAndMessages()
             R.id.weatherToggle -> toggleWeather()
             R.id.calendarToggle -> { prefs.showCalendar = !prefs.showCalendar; populateWidgetToggles() }
             R.id.checklistToggle -> { prefs.showChecklist = !prefs.showChecklist; populateWidgetToggles() }
-            R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
 
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
@@ -128,9 +119,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     override fun onLongClick(view: View): Boolean {
         when (view.id) {
 
-            R.id.appThemeText ->
-                if (PixelTheme.tint(prefs.tint) == null) showAppThemeMenu(view, showSystem = true)
-                else showTintMenu(view)
             R.id.swipeLeftApp -> toggleSwipeLeft()
             R.id.swipeRightApp -> toggleSwipeRight()
             R.id.toggleLock -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -151,23 +139,16 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.toggleLock.setOnClickListener(this)
         // Home button for recents feature disabled
         // binding.homeButtonRecents.setOnClickListener(this)
-        binding.homeAppsNum.setOnClickListener(this)
         binding.swipeLeftApp.setOnClickListener(this)
         binding.swipeRightApp.setOnClickListener(this)
-        binding.appThemeText.setOnClickListener(this)
-        binding.typefaceText.setOnClickListener(this)
-        binding.iconDetailText.setOnClickListener(this)
         binding.musicPlayer.setOnClickListener(this)
         binding.callsAndMessages.setOnClickListener(this)
         binding.weatherToggle.setOnClickListener(this)
         binding.calendarToggle.setOnClickListener(this)
         binding.checklistToggle.setOnClickListener(this)
-        binding.lockArtText.setOnClickListener(this)
-        binding.textSizeValue.setOnClickListener(this)
         binding.boldFont.setOnClickListener(this)
 
 
-        binding.appThemeText.setOnLongClickListener(this)
         binding.swipeLeftApp.setOnLongClickListener(this)
         binding.swipeRightApp.setOnLongClickListener(this)
         binding.toggleLock.setOnLongClickListener(this)
@@ -190,29 +171,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     // Popup menus
 
-    private fun showHomeAppsNumMenu(anchor: View) {
-        anchor.showPopupMenu(
-            configure = { menu ->
-                for (num in 2..5) menu.add(Menu.NONE, num, num, num.toString())
-            }
-        ) { item -> updateHomeAppsNum(item.itemId) }
-    }
 
 
 
-    // "System" stays hidden unless the row is long pressed
-    private fun showAppThemeMenu(anchor: View, showSystem: Boolean) {
-        anchor.showPopupMenu(
-            R.menu.app_theme,
-            configure = { menu -> menu.findItem(R.id.themeSystem).isVisible = showSystem }
-        ) { item ->
-            when (item.itemId) {
-                R.id.themeLight -> updateTheme(AppCompatDelegate.MODE_NIGHT_NO)
-                R.id.themeDark -> updateTheme(AppCompatDelegate.MODE_NIGHT_YES)
-                R.id.themeSystem -> updateTheme(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-            }
-        }
-    }
 
     // Dialogs
 
@@ -222,19 +183,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         newDialog.showRespectingStatusBar()
     }
 
-    private fun showTextSizeDialog() {
-        var stepper: DialogTextSizeBinding? = null
-        val dialog = requireContext().createDialog(R.string.text_size, R.string.okay) { container ->
-            DialogTextSizeBinding.inflate(layoutInflater, container, false).also { stepper = it }.root
-        }
-        stepper?.apply {
-            textSizeCurrent.text = formatScale(pendingOrCurrentTextSizeScale())
-            textSizeMinus.setOnClickListener { adjustTextSizePreview(-0.1f, this) }
-            textSizePlus.setOnClickListener { adjustTextSizePreview(0.1f, this) }
-        }
-        dialog.setOnDismissListener { applyTextSizeScale() }
-        showDialog(dialog)
-    }
 
     // Play policy: prominent disclosure and an explicit Accept before sending the user to
     // accessibility settings. Not now, the close icon, back or tapping outside never count as consent.
@@ -368,42 +316,10 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             requireContext().showToast(getString(R.string.olauncher_is_not_default_launcher), Toast.LENGTH_LONG)
     }
 
-    private fun updateHomeAppsNum(num: Int) {
-        binding.homeAppsNum.text = num.toString()
-        prefs.gridRows = num
-        viewModel.refreshHome(true)
-    }
-
-    private var pendingTextSizeScale: Float = -1f
-
-    private fun pendingOrCurrentTextSizeScale(): Float =
-        if (pendingTextSizeScale > 0) pendingTextSizeScale else prefs.textSizeScale
 
     private fun formatScale(scale: Float): String = String.format("%.1f", scale)
 
-    private fun adjustTextSizePreview(delta: Float, dialogBinding: DialogTextSizeBinding) {
-        val maxScale = if (isTablet(requireContext())) 2.0f else 1.5f
-        val current = pendingOrCurrentTextSizeScale()
-        val newScale = Math.round((current + delta) * 10f) / 10f
-        val clamped = newScale.coerceIn(0.5f, maxScale)
-        if (clamped == current) return
-        pendingTextSizeScale = clamped
-        val formatted = formatScale(clamped)
-        binding.textSizeValue.text = formatted
-        dialogBinding.textSizeCurrent.text = formatted
-    }
 
-    private fun applyTextSizeScale() {
-        if (pendingTextSizeScale < 0 || prefs.textSizeScale == pendingTextSizeScale) {
-            pendingTextSizeScale = -1f
-            return
-        }
-        prefs.textSizeScale = pendingTextSizeScale
-        pendingTextSizeScale = -1f
-        val activity = activity ?: return
-        if (activity.isChangingConfigurations.not())
-            activity.recreate()
-    }
 
     private fun toggleKeyboardText() {
         if (prefs.autoShowKeyboard && prefs.keyboardMessageShown.not()) {
@@ -475,15 +391,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     // Pixel look: tint, typeface, lock-screen art
 
-    private fun showTintMenu(anchor: View) {
-        val tints = PixelTheme.tints
-        anchor.showPopupMenu(configure = { menu ->
-            tints.forEachIndexed { i, tint -> menu.add(Menu.NONE, i, i, tint.label) }
-            menu.add(Menu.NONE, tints.size, tints.size, getString(R.string.original_theme))
-        }) { item ->
-            applyTint(tints.getOrNull(item.itemId)?.id ?: PixelTheme.TINT_NONE)
-        }
-    }
 
     private fun applyTint(id: String) {
         if (id == prefs.tint) return
@@ -525,56 +432,104 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         })
     }
 
-    private fun showTypefaceMenu(anchor: View) {
-        val typefaces = PixelTheme.typefaces
-        anchor.showPopupMenu(configure = { menu ->
-            typefaces.forEachIndexed { i, typeface -> menu.add(Menu.NONE, i, i, typeface.label) }
-            menu.add(Menu.NONE, typefaces.size, typefaces.size, getString(R.string.system_font))
-        }) { item ->
-            val id = typefaces.getOrNull(item.itemId)?.id ?: PixelTheme.TYPEFACE_SYSTEM
-            if (id == prefs.typeface) return@showPopupMenu
-            prefs.typeface = id
-            requireActivity().recreate()
-        }
-    }
 
-    private fun showLockArtMenu(anchor: View) {
-        val arts = PixelTheme.arts
-        anchor.showPopupMenu(configure = { menu ->
-            arts.forEachIndexed { i, art -> menu.add(Menu.NONE, i, i, art.label) }
-        }) { item ->
-            val id = arts[item.itemId].id
-            if (id == prefs.lockArt) return@showPopupMenu
-            prefs.lockArt = id
-            viewModel.applyTintWallpapers()
-            lockPreview?.art = id
-            populatePixelLook()
-        }
-    }
 
     private fun iconDetailLabel(n: Int) =
         if (n == 8) getString(R.string.icon_detail_chunky) else getString(R.string.icon_detail_pixels, n)
 
-    private fun showIconDetailMenu(anchor: View) {
-        anchor.showPopupMenu(configure = { menu ->
-            PixelIcons.DETAILS.forEachIndexed { i, n -> menu.add(Menu.NONE, n, i, iconDetailLabel(n)) }
-        }) { item ->
-            prefs.iconDetail = item.itemId
-            binding.iconDetailText.text = iconDetailLabel(item.itemId)
-            viewModel.refreshHome(false)
+
+    // ---- Selects: the options laid out as buttons, the current one filled ----
+
+    private fun buildSelects() {
+        val typefaces = PixelTheme.typefaces.map { it.id to it.label } + (PixelTheme.TYPEFACE_SYSTEM to getString(R.string.system_font))
+        select(binding.typefaceSelect, typefaces, prefs.typeface, columns = 3, contextFor = { id ->
+            // Each typeface button is drawn in its own typeface
+            PixelTheme.typeface(id)?.let { android.view.ContextThemeWrapper(requireContext(), it.style) }
+        }) { id ->
+            prefs.typeface = id
+            requireActivity().recreate()
+        }
+
+        select(binding.iconDetailSelect, PixelIcons.DETAILS.map { it.toString() to iconDetailLabel(it) },
+            prefs.iconDetail.toString(), columns = PixelIcons.DETAILS.size) { id ->
+            prefs.iconDetail = id.toInt()
+            buildSelects()
+        }
+
+        select(binding.lockArtSelect, PixelTheme.arts.map { it.id to it.label }, prefs.lockArt, columns = 4) { id ->
+            prefs.lockArt = id
+            viewModel.applyTintWallpapers()
+            lockPreview?.art = id
+            buildSelects()
+        }
+
+        val sizes = listOf(0.8f, 0.9f, 1.0f, 1.1f, 1.2f, 1.3f)
+        val currentSize = sizes.minBy { kotlin.math.abs(it - prefs.textSizeScale) }
+        select(binding.textSizeSelect, sizes.map { formatScale(it) to formatScale(it) }, formatScale(currentSize), columns = 3) { id ->
+            prefs.textSizeScale = id.toFloat()
+            requireActivity().recreate()
+        }
+
+        select(binding.gridRowsSelect, (2..5).map { it.toString() to it.toString() }, prefs.gridRows.toString(), columns = 4) { id ->
+            prefs.gridRows = id.toInt()
+            viewModel.refreshHome(true)
+            buildSelects()
+        }
+    }
+
+    /** Lays [options] (id to label) out in rows of [columns] equal buttons; the selected one is filled with ink. */
+    private fun select(
+        container: android.widget.LinearLayout,
+        options: List<Pair<String, String>>,
+        selected: String,
+        columns: Int,
+        contextFor: (String) -> Context? = { null },
+        onPick: (String) -> Unit,
+    ) {
+        val context = requireContext()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        val height = (44 * resources.displayMetrics.density).toInt()
+        container.removeAllViews()
+        options.chunked(columns).forEachIndexed { r, chunk ->
+            val row = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                setPadding(0, gap, 0, 0)
+            }
+            for (c in 0 until columns) {
+                val params = android.widget.LinearLayout.LayoutParams(0, height, 1f).apply { if (c > 0) marginStart = gap }
+                val option = chunk.getOrNull(c)
+                if (option == null) {
+                    row.addView(android.widget.Space(context), params)
+                    continue
+                }
+                val (id, label) = option
+                val on = id == selected
+                val button = android.widget.TextView(contextFor(id) ?: context, null, 0, R.style.TextSmall).apply {
+                    text = label
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    isSelected = on
+                    setBackgroundResource(if (on) R.drawable.bg_pixel_box_filled else R.drawable.bg_pixel_button)
+                    if (on) setTextColor(context.getColorFromAttr(R.attr.primaryInverseColor))
+                    else setTextColor(androidx.appcompat.content.res.AppCompatResources.getColorStateList(context, R.drawable.text_colors_pixel_button))
+                    setOnClickListener { if (!on) onPick(id) }
+                }
+                row.addView(button, params)
+            }
+            container.addView(row)
         }
     }
 
     private fun populatePixelLook() {
-        binding.typefaceText.text = PixelTheme.typeface(prefs.typeface)?.label ?: getString(R.string.system_font)
-        binding.lockArtText.text = PixelTheme.arts.firstOrNull { it.id == prefs.lockArt }?.label
-        binding.iconDetailText.text = iconDetailLabel(prefs.iconDetail)
+        buildSelects()
         binding.musicPlayer.text = getString(if (prefs.showPlayer) R.string.on else R.string.off)
         binding.callsAndMessages.text = getString(if (prefs.showNotices) R.string.on else R.string.off)
         binding.weatherToggle.text = getString(if (prefs.showWeather) R.string.on else R.string.off)
         populateWidgetToggles()
         // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
         binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
+        binding.lockArtSelect.visibility = binding.lockArtLayout.visibility
     }
 
     private fun populateAppThemeText(appTheme: Int = prefs.appTheme) {
@@ -589,9 +544,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
-    private fun populateTextSize() {
-        binding.textSizeValue.text = formatScale(prefs.textSizeScale)
-    }
 
     private fun toggleBoldFont() {
         prefs.boldFont = !prefs.boldFont
@@ -677,10 +629,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
 
     override fun onDestroyView() {
-        // Dismissing the text size dialog applies any pending scale via its dismiss listener
         dialog?.dismiss()
         dialog = null
-        applyTextSizeScale()
         super.onDestroyView()
         _binding = null
     }
