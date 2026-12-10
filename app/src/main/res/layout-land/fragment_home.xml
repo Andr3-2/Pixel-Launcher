@@ -138,7 +138,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             android:gravity="center"
-            android:text="@string/swipe_up_for_apps"
+            android:text="@string/home_first_run_tips"
             android:visibility="gone"
             tools:visibility="visible" />
 

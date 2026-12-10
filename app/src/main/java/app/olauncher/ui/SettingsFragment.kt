@@ -590,9 +590,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             prefs.tint = id
             if (id == PixelTheme.TINT_NONE) {
                 // Back to Olauncher's look: a plain black or white wallpaper to match
-                prefs.tintWallpaperKey = ""
                 setPlainWallpaper(prefs.appTheme)
-            }
+            } else viewModel.applyTintWallpapers()
             requireActivity().recreate()
         }
     }
@@ -618,7 +617,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             val id = arts[item.itemId].id
             if (id == prefs.lockArt) return@showPopupMenu
             prefs.lockArt = id
-            requireActivity().recreate() // MainActivity rewrites the lock wallpaper on start
+            viewModel.applyTintWallpapers()
+            populatePixelLook()
         }
     }
 

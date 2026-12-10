@@ -20,6 +20,8 @@ import androidx.work.WorkManager
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.data.HomeItem
+import app.olauncher.data.PixelTheme
+import app.olauncher.helper.setTintWallpapers
 import app.olauncher.helper.HomeApps
 import app.olauncher.data.Prefs
 import app.olauncher.helper.SingleLiveEvent
@@ -109,6 +111,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             Constants.FLAG_SET_SCREEN_TIME_APP -> saveScreenTimeApp(appModel)
             Constants.FLAG_ADD_HOME_APP -> addHomeApp(appModel)
         }
+    }
+
+    /**
+     * Writes the tint's plain ground as the home wallpaper and ground + art as the lock wallpaper.
+     * Only called when the user picks a tint or lock art, never on launch. Runs in the
+     * ViewModel's scope so it finishes even though Settings recreates the activity.
+     */
+    fun applyTintWallpapers() {
+        val tint = PixelTheme.tint(prefs.tint) ?: return
+        val art = prefs.lockArt
+        viewModelScope.launch { setTintWallpapers(appContext, tint, art) }
     }
 
     private fun addHomeApp(appModel: AppModel) {

@@ -45,7 +45,6 @@ class Prefs(context: Context) {
     private val TINT = "TINT"
     private val TYPEFACE = "TYPEFACE"
     private val LOCK_ART = "LOCK_ART"
-    private val TINT_WALLPAPER_KEY = "TINT_WALLPAPER_KEY"
     private val HOME_ITEMS = "HOME_ITEMS"
     private val GRID_ROWS = "GRID_ROWS"
     // Home button for recents feature disabled
@@ -244,11 +243,6 @@ class Prefs(context: Context) {
     var lockArt: String
         get() = prefs.getString(LOCK_ART, "sunset").toString()
         set(value) = prefs.edit { putString(LOCK_ART, value) }
-
-    /** "tint:art" of the wallpapers last set, so they are only rewritten when the choice changes. */
-    var tintWallpaperKey: String
-        get() = prefs.getString(TINT_WALLPAPER_KEY, "").toString()
-        set(value) = prefs.edit { putString(TINT_WALLPAPER_KEY, value) }
 
     /** Ordered home grid apps as JSON, or null before the first load (then the old 8 slots are migrated). */
     var homeItemsJson: String?

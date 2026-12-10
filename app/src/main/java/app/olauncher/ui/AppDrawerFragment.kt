@@ -22,6 +22,7 @@ import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
+import app.olauncher.data.PixelTheme
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.FragmentAppDrawerBinding
 import app.olauncher.helper.deletePinnedShortcut
@@ -86,6 +87,8 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun initViews() {
+        // With a tint the list sits on the same flat ground as home; the shade is for photo wallpapers
+        if (PixelTheme.tint(prefs.tint) != null) binding.root.background = null
         if (flag == Constants.FLAG_HIDDEN_APPS)
             binding.search.queryHint = getString(R.string.hidden_apps)
         else if (flag in Constants.FLAG_SET_HOME_APP_1..Constants.FLAG_SET_CALENDAR_APP)

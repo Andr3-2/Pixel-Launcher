@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.LauncherApps
@@ -41,7 +42,6 @@ import app.olauncher.helper.openUrl
 import app.olauncher.helper.rateApp
 import app.olauncher.helper.resetLauncherViaFakeActivity
 import app.olauncher.helper.setPlainWallpaper
-import app.olauncher.helper.setTintWallpapers
 import app.olauncher.helper.shareApp
 import app.olauncher.helper.showLauncherSelector
 import app.olauncher.helper.showMessageDialog
@@ -86,7 +86,12 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(nightModeFor(prefs))
         super.onCreate(savedInstanceState)
         if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
-        PixelTheme.tint(prefs.tint)?.let { theme.applyStyle(it.style, true) }
+        PixelTheme.tint(prefs.tint)?.let {
+            theme.applyStyle(it.style, true)
+            // Paint the tint's ground ourselves, so screens look right whatever the wallpaper is.
+            // The wallpaper itself only changes when a tint is picked in Settings.
+            window.setBackgroundDrawable(ColorDrawable(it.ground))
+        }
         PixelTheme.typeface(prefs.typeface)?.let { theme.applyStyle(it.style, true) }
         if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -113,7 +118,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         initObservers(viewModel)
-        applyTintWallpapersIfNeeded()
         viewModel.getAppList()
         registerShortcutCallback()
         setupOrientation()
@@ -394,15 +398,6 @@ class MainActivity : AppCompatActivity() {
             if (themeMismatch && prefs.launcherRestartTimestamp.hasBeenMinutes(1))
                 restartLauncherOrCheckTheme(true)
         }
-    }
-
-    /** Sets the home and lock wallpapers once per tint + art choice, not on every start. */
-    private fun applyTintWallpapersIfNeeded() {
-        val tint = PixelTheme.tint(prefs.tint) ?: return
-        val key = "${tint.id}:${prefs.lockArt}"
-        if (prefs.tintWallpaperKey == key) return
-        prefs.tintWallpaperKey = key
-        lifecycleScope.launch { setTintWallpapers(applicationContext, tint, prefs.lockArt) }
     }
 
     /** A tint decides light or dark from its ground colour; otherwise the user's theme setting does. */
