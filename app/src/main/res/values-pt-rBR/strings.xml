@@ -157,8 +157,8 @@
     <string name="daily_wallpaper_needs_original">O papel de parede diário funciona com o tema Original. Mude a Cor da tela primeiro.</string>
     <string name="home_other_apps">Outros apps</string>
     <string name="home_edit_title">Editar início</string>
-    <string name="home_edit_hint">Toque em um app e depois onde ele deve ficar. Toque em × para remover.</string>
-    <string name="home_edit_moving">Agora toque onde %1$s deve ficar.</string>
+    <string name="home_edit_hint">Segure um app e arraste para movê-lo, ou toque nele e depois onde ele deve ficar. Toque em × para remover.</string>
+    <string name="home_edit_moving">Agora toque onde %1$s deve ficar, ou segure e arraste.</string>
     <string name="home_edit_theme">Tema</string>
     <string name="home_edit_add">Adicionar apps</string>
     <string name="home_edit_done">Pronto</string>

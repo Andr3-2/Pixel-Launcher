@@ -112,6 +112,9 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     /** In edit mode, the index of the app picked up to move, or -1. */
     private var selected = -1
 
+    /** While an app is held and dragged in edit mode, its current index, or -1. */
+    private var dragging = -1
+
     private val editBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = setEditing(false)
     }
@@ -144,6 +147,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 widgets?.fitTo(grid.height, prefs.gridRows)
             }
         }
+        binding.homeGrid.setOnDragListener { _, event -> onGridDrag(event) }
 
         player = HomePlayer(requireContext(), binding, viewLifecycleOwner.lifecycleScope) {
             binding.homeGrid.post { applyRowHeights() }
@@ -375,11 +379,17 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         cell.contentDescription = item.label
         if (editing && index == selected)
             cell.findViewById<View>(R.id.cellContent).setBackgroundResource(R.drawable.bg_pixel_box)
+        // The held app leaves a dashed hole where it would land
+        if (index == dragging) {
+            cell.findViewById<View>(R.id.cellContent).setBackgroundResource(R.drawable.bg_pixel_box_dashed)
+            cell.findViewById<View>(R.id.cellIcon).visibility = View.INVISIBLE
+            cell.findViewById<View>(R.id.cellLabel).visibility = View.INVISIBLE
+        }
         cell.findViewById<View>(R.id.cellRemove).apply {
             isVisible = editing
             setOnClickListener { removeItem(index) }
         }
-        cell.setOnTouchListener(cellTouchListener(cell, { cellClicked(index) }, { cellLongClicked(index) }))
+        cell.setOnTouchListener(cellTouchListener(cell, { cellClicked(index) }, { cellLongClicked(index, cell) }))
         // Keyboard / d-pad and accessibility; touch goes through the listener above
         cell.setOnClickListener { cellClicked(index) }
         cell.setOnLongClickListener { cellLongClicked(index); true }
@@ -458,12 +468,70 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         renderGrid()
     }
 
-    private fun cellLongClicked(index: Int) {
-        if (viewModel.homeEditing) return
+    private fun cellLongClicked(index: Int, cell: View? = null) {
+        if (viewModel.homeEditing) {
+            if (cell != null) startDrag(index, cell)
+            return
+        }
         viewModel.homeEditing = true
         selected = index
         renderEditMode()
         renderGrid()
+    }
+
+    /** Edit mode: hold an app to pick it up; the others make room as it is dragged over them. */
+    private fun startDrag(index: Int, cell: View) {
+        if (index !in items.indices || dragging >= 0) return
+        val content = cell.findViewById<View>(R.id.cellContent)
+        dragging = index // before the call: the grid is asked whether it takes part during it
+        val started = cell.startDragAndDrop(
+            android.content.ClipData.newPlainText("", ""),
+            View.DragShadowBuilder(content), null, 0,
+        )
+        if (!started) {
+            dragging = -1
+            return
+        }
+        cell.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        selected = -1
+        renderEditMode()
+        renderGrid()
+    }
+
+    private fun onGridDrag(event: android.view.DragEvent): Boolean {
+        when (event.action) {
+            android.view.DragEvent.ACTION_DRAG_STARTED -> return dragging >= 0
+            android.view.DragEvent.ACTION_DRAG_LOCATION -> {
+                val target = gridIndexAt(event.x, event.y) ?: return true
+                if (target != dragging && dragging in items.indices && target in items.indices) {
+                    items.add(target, items.removeAt(dragging))
+                    dragging = target
+                    renderGrid()
+                }
+            }
+            android.view.DragEvent.ACTION_DRAG_ENDED -> if (dragging >= 0) {
+                dragging = -1
+                HomeApps.save(prefs, items)
+                if (_binding != null) {
+                    renderEditMode()
+                    renderGrid()
+                }
+            }
+        }
+        return true
+    }
+
+    /** The app slot under a point in the grid's coordinates, or null between rows. */
+    private fun gridIndexAt(x: Float, y: Float): Int? {
+        val grid = _binding?.homeGrid ?: return null
+        for (r in 0 until grid.childCount) {
+            val row = grid.getChildAt(r)
+            if (y < row.top || y >= row.bottom || row.width <= 0) continue
+            val column = ((x - row.left) / (row.width / HomeApps.COLUMNS.toFloat())).toInt()
+                .coerceIn(0, HomeApps.COLUMNS - 1)
+            return (r * HomeApps.COLUMNS + column).coerceAtMost(items.size - 1)
+        }
+        return null
     }
 
     private fun addSlotClicked() {

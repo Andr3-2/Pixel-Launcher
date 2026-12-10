@@ -86,8 +86,8 @@
     <string name="daily_wallpaper_needs_original">Daily wallpaper works with the Original theme. Change Screen tint first.</string>
     <string name="home_other_apps">Other apps</string>
     <string name="home_edit_title">Edit home</string>
-    <string name="home_edit_hint">Tap an app, then tap where it should go. Tap × to remove.</string>
-    <string name="home_edit_moving">Now tap where %1$s should go.</string>
+    <string name="home_edit_hint">Hold an app and drag it to move it, or tap it, then tap where it should go. Tap × to remove.</string>
+    <string name="home_edit_moving">Now tap where %1$s should go, or hold and drag it.</string>
     <string name="home_edit_theme">Theme</string>
     <string name="home_edit_add">Add apps</string>
     <string name="home_edit_done">Done</string>
