@@ -42,6 +42,10 @@ class Prefs(context: Context) {
     private val SCREEN_TIME_LAST_UPDATED = "SCREEN_TIME_LAST_UPDATED"
     private val LAUNCHER_RESTART_TIMESTAMP = "LAUNCHER_RECREATE_TIMESTAMP"
     private val SHOWN_ON_DAY_OF_YEAR = "SHOWN_ON_DAY_OF_YEAR"
+    private val TINT = "TINT"
+    private val TYPEFACE = "TYPEFACE"
+    private val LOCK_ART = "LOCK_ART"
+    private val TINT_WALLPAPER_KEY = "TINT_WALLPAPER_KEY"
     // Home button for recents feature disabled
     // private val HOME_BUTTON_SHOW_RECENTS = "HOME_BUTTON_SHOW_RECENTS"
 
@@ -223,6 +227,26 @@ class Prefs(context: Context) {
     var shownOnDayOfYear: Int
         get() = prefs.getInt(SHOWN_ON_DAY_OF_YEAR, 0)
         set(value) = prefs.edit { putInt(SHOWN_ON_DAY_OF_YEAR, value).apply() }
+
+    /** Screen tint id from [PixelTheme.tints], or [PixelTheme.TINT_NONE] for Olauncher's black/white look. */
+    var tint: String
+        get() = prefs.getString(TINT, "classic").toString()
+        set(value) = prefs.edit { putString(TINT, value) }
+
+    /** Typeface id from [PixelTheme.typefaces], or [PixelTheme.TYPEFACE_SYSTEM]. */
+    var typeface: String
+        get() = prefs.getString(TYPEFACE, "terminal").toString()
+        set(value) = prefs.edit { putString(TYPEFACE, value) }
+
+    /** Lock-screen wallpaper art id from [PixelTheme.arts]. */
+    var lockArt: String
+        get() = prefs.getString(LOCK_ART, "sunset").toString()
+        set(value) = prefs.edit { putString(LOCK_ART, value) }
+
+    /** "tint:art" of the wallpapers last set, so they are only rewritten when the choice changes. */
+    var tintWallpaperKey: String
+        get() = prefs.getString(TINT_WALLPAPER_KEY, "").toString()
+        set(value) = prefs.edit { putString(TINT_WALLPAPER_KEY, value) }
 
     // Home button for recents feature disabled
     // var homeButtonShowRecents: Boolean

@@ -24,6 +24,7 @@ import app.olauncher.BuildConfig
 import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
+import app.olauncher.data.PixelTheme
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogNotWorkingBinding
 import app.olauncher.databinding.DialogTextSizeBinding
@@ -86,6 +87,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         // populateHomeButtonRecents()
         populateWallpaperText()
         populateAppThemeText()
+        populatePixelLook()
         populateTextSize()
         populateBoldFont()
         populateAlignment()
@@ -117,7 +119,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.alignment -> showAlignmentMenu(view)
             R.id.statusBar -> toggleStatusBar()
             R.id.dateTime -> showDateTimeMenu(view)
-            R.id.appThemeText -> showAppThemeMenu(view, showSystem = false)
+            R.id.appThemeText -> showTintMenu(view)
+            R.id.typefaceText -> showTypefaceMenu(view)
+            R.id.lockArtText -> showLockArtMenu(view)
             R.id.textSizeValue -> showTextSizeDialog()
             R.id.boldFont -> toggleBoldFont()
 
@@ -155,7 +159,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             }
 
             R.id.dailyWallpaper -> removeWallpaper()
-            R.id.appThemeText -> showAppThemeMenu(view, showSystem = true)
+            R.id.appThemeText ->
+                if (PixelTheme.tint(prefs.tint) == null) showAppThemeMenu(view, showSystem = true)
+                else showTintMenu(view)
             R.id.swipeLeftApp -> toggleSwipeLeft()
             R.id.swipeRightApp -> toggleSwipeRight()
             R.id.toggleLock -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -189,6 +195,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.swipeLeftApp.setOnClickListener(this)
         binding.swipeRightApp.setOnClickListener(this)
         binding.appThemeText.setOnClickListener(this)
+        binding.typefaceText.setOnClickListener(this)
+        binding.lockArtText.setOnClickListener(this)
         binding.textSizeValue.setOnClickListener(this)
         binding.boldFont.setOnClickListener(this)
 
@@ -569,7 +577,63 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         }
     }
 
+    // Pixel look: tint, typeface, lock-screen art
+
+    private fun showTintMenu(anchor: View) {
+        val tints = PixelTheme.tints
+        anchor.showPopupMenu(configure = { menu ->
+            tints.forEachIndexed { i, tint -> menu.add(Menu.NONE, i, i, tint.label) }
+            menu.add(Menu.NONE, tints.size, tints.size, getString(R.string.original_theme))
+        }) { item ->
+            val id = tints.getOrNull(item.itemId)?.id ?: PixelTheme.TINT_NONE
+            if (id == prefs.tint) return@showPopupMenu
+            prefs.tint = id
+            if (id == PixelTheme.TINT_NONE) {
+                // Back to Olauncher's look: a plain black or white wallpaper to match
+                prefs.tintWallpaperKey = ""
+                setPlainWallpaper(prefs.appTheme)
+            }
+            requireActivity().recreate()
+        }
+    }
+
+    private fun showTypefaceMenu(anchor: View) {
+        val typefaces = PixelTheme.typefaces
+        anchor.showPopupMenu(configure = { menu ->
+            typefaces.forEachIndexed { i, typeface -> menu.add(Menu.NONE, i, i, typeface.label) }
+            menu.add(Menu.NONE, typefaces.size, typefaces.size, getString(R.string.system_font))
+        }) { item ->
+            val id = typefaces.getOrNull(item.itemId)?.id ?: PixelTheme.TYPEFACE_SYSTEM
+            if (id == prefs.typeface) return@showPopupMenu
+            prefs.typeface = id
+            requireActivity().recreate()
+        }
+    }
+
+    private fun showLockArtMenu(anchor: View) {
+        val arts = PixelTheme.arts
+        anchor.showPopupMenu(configure = { menu ->
+            arts.forEachIndexed { i, art -> menu.add(Menu.NONE, i, i, art.label) }
+        }) { item ->
+            val id = arts[item.itemId].id
+            if (id == prefs.lockArt) return@showPopupMenu
+            prefs.lockArt = id
+            requireActivity().recreate() // MainActivity rewrites the lock wallpaper on start
+        }
+    }
+
+    private fun populatePixelLook() {
+        binding.typefaceText.text = PixelTheme.typeface(prefs.typeface)?.label ?: getString(R.string.system_font)
+        binding.lockArtText.text = PixelTheme.arts.firstOrNull { it.id == prefs.lockArt }?.label
+        // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
+        binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
+    }
+
     private fun populateAppThemeText(appTheme: Int = prefs.appTheme) {
+        PixelTheme.tint(prefs.tint)?.let {
+            binding.appThemeText.text = it.label
+            return
+        }
         when (appTheme) {
             AppCompatDelegate.MODE_NIGHT_YES -> binding.appThemeText.text = getString(R.string.dark)
             AppCompatDelegate.MODE_NIGHT_NO -> binding.appThemeText.text = getString(R.string.light)

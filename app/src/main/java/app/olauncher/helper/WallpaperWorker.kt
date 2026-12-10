@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import app.olauncher.data.Constants
+import app.olauncher.data.PixelTheme
 import app.olauncher.data.Prefs
 import kotlinx.coroutines.coroutineScope
 
@@ -14,7 +15,9 @@ class WallpaperWorker(appContext: Context, workerParams: WorkerParameters) : Cor
 
     override suspend fun doWork(): Result = coroutineScope {
         val success =
-            if (prefs.appTheme == AppCompatDelegate.MODE_NIGHT_YES && isOlauncherDefault(applicationContext).not())
+            if (PixelTheme.tint(prefs.tint) != null) // a screen tint owns the wallpaper
+                true
+            else if (prefs.appTheme == AppCompatDelegate.MODE_NIGHT_YES && isOlauncherDefault(applicationContext).not())
                 true
             else if (prefs.dailyWallpaper) {
                 val wallType = checkWallpaperType()

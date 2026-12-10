@@ -78,6 +78,12 @@
     <string name="appearance">Appearance</string>
     <string name="gestures">Gestures</string>
     <string name="theme_mode">Theme mode</string>
+    <string name="screen_tint">Screen tint</string>
+    <string name="typeface">Typeface</string>
+    <string name="lock_screen_art">Lock screen art</string>
+    <string name="original_theme">Original (black / white)</string>
+    <string name="system_font">System</string>
+    <string name="daily_wallpaper_needs_original">Daily wallpaper works with the Original theme. Change Screen tint first.</string>
     <string name="system_default">System</string>
     <string name="dark">Dark</string>
     <string name="light">Light</string>

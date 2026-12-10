@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import app.olauncher.data.Constants
+import app.olauncher.data.PixelTheme
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.ActivityMainBinding
 import app.olauncher.helper.getColorFromAttr
@@ -40,6 +41,7 @@ import app.olauncher.helper.openUrl
 import app.olauncher.helper.rateApp
 import app.olauncher.helper.resetLauncherViaFakeActivity
 import app.olauncher.helper.setPlainWallpaper
+import app.olauncher.helper.setTintWallpapers
 import app.olauncher.helper.shareApp
 import app.olauncher.helper.showLauncherSelector
 import app.olauncher.helper.showMessageDialog
@@ -68,17 +70,24 @@ class MainActivity : AppCompatActivity() {
 
     override fun attachBaseContext(context: Context) {
         val newConfig = Configuration(context.resources.configuration)
-        newConfig.fontScale = Prefs(context).textSizeScale
+        val prefs = Prefs(context)
+        val typefaceScale = PixelTheme.typeface(prefs.typeface)?.scale ?: 1f
+        newConfig.fontScale = prefs.textSizeScale * typefaceScale
         applyOverrideConfiguration(newConfig)
         super.attachBaseContext(context)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         prefs = Prefs(this)
-        if (isEinkDisplay()) prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
-        AppCompatDelegate.setDefaultNightMode(prefs.appTheme)
+        if (isEinkDisplay()) {
+            prefs.appTheme = AppCompatDelegate.MODE_NIGHT_NO
+            prefs.tint = PixelTheme.TINT_NONE
+        }
+        AppCompatDelegate.setDefaultNightMode(nightModeFor(prefs))
         super.onCreate(savedInstanceState)
         if (prefs.boldFont) theme.applyStyle(R.style.BoldFontOverlay, true)
+        PixelTheme.tint(prefs.tint)?.let { theme.applyStyle(it.style, true) }
+        PixelTheme.typeface(prefs.typeface)?.let { theme.applyStyle(it.style, true) }
         if (isEinkDisplay() || isSystemAnimationsDisabled()) theme.applyStyle(R.style.NoAnimationOverlay, true)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -104,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         initObservers(viewModel)
+        applyTintWallpapersIfNeeded()
         viewModel.getAppList()
         registerShortcutCallback()
         setupOrientation()
@@ -188,8 +198,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        AppCompatDelegate.setDefaultNightMode(prefs.appTheme)
-        if (prefs.dailyWallpaper && AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+        AppCompatDelegate.setDefaultNightMode(nightModeFor(prefs))
+        if (PixelTheme.tint(prefs.tint) == null && prefs.dailyWallpaper && AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
             setPlainWallpaper()
             viewModel.setWallpaperWorker()
             recreate()
@@ -376,13 +386,29 @@ class MainActivity : AppCompatActivity() {
         timerJob?.cancel()
         timerJob = lifecycleScope.launch {
             delay(200)
-            val themeMismatch =
+            val tint = PixelTheme.tint(prefs.tint)
+            val themeMismatch = if (tint != null) getColorFromAttr(R.attr.primaryColor) != tint.ink else
                 (prefs.appTheme == AppCompatDelegate.MODE_NIGHT_YES && getColorFromAttr(R.attr.primaryColor) != getColor(R.color.white))
                         || (prefs.appTheme == AppCompatDelegate.MODE_NIGHT_NO && getColorFromAttr(R.attr.primaryColor) != getColor(R.color.black))
             // If recreating doesn't fix the theme (e.g. an OEM ROM overriding it), don't recreate in an endless loop (#734)
             if (themeMismatch && prefs.launcherRestartTimestamp.hasBeenMinutes(1))
                 restartLauncherOrCheckTheme(true)
         }
+    }
+
+    /** Sets the home and lock wallpapers once per tint + art choice, not on every start. */
+    private fun applyTintWallpapersIfNeeded() {
+        val tint = PixelTheme.tint(prefs.tint) ?: return
+        val key = "${tint.id}:${prefs.lockArt}"
+        if (prefs.tintWallpaperKey == key) return
+        prefs.tintWallpaperKey = key
+        lifecycleScope.launch { setTintWallpapers(applicationContext, tint, prefs.lockArt) }
+    }
+
+    /** A tint decides light or dark from its ground colour; otherwise the user's theme setting does. */
+    private fun nightModeFor(prefs: Prefs): Int {
+        val tint = PixelTheme.tint(prefs.tint) ?: return prefs.appTheme
+        return if (tint.isDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
     }
 
     override fun onDestroy() {

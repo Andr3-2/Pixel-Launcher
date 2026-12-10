@@ -39,6 +39,7 @@ import app.olauncher.BuildConfig
 import app.olauncher.R
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
+import app.olauncher.data.PixelTheme
 import app.olauncher.data.Prefs
 import app.olauncher.data.shortcutIdentity
 import kotlinx.coroutines.Dispatchers
@@ -323,6 +324,29 @@ fun setPlainWallpaper(context: Context, color: Int) {
         bitmap.recycle()
     } catch (e: Exception) {
         e.printStackTrace()
+    }
+}
+
+/**
+ * Home wallpaper = the tint's plain ground; lock wallpaper = the ground with the chosen
+ * pixel art drawn in ink. Runs off the main thread: setBitmap is slow.
+ */
+suspend fun setTintWallpapers(context: Context, tint: PixelTheme.Tint, art: String) {
+    withContext(Dispatchers.Default) {
+        try {
+            val (width, height) = getScreenDimensions(context)
+            val manager = WallpaperManager.getInstance(context)
+            val home = createBitmap(width, height).apply { eraseColor(tint.ground) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                val lock = PixelArt.renderWallpaper(art, tint.ground, tint.ink, width, height)
+                manager.setBitmap(home, null, false, WallpaperManager.FLAG_SYSTEM)
+                manager.setBitmap(lock, null, false, WallpaperManager.FLAG_LOCK)
+                lock.recycle()
+            } else manager.setBitmap(home)
+            home.recycle()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 }
 

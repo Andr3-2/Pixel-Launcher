@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two-tone screen tints: a ground (wallpaper) and an ink (everything drawn on it). Applied over AppTheme. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Tint" />
+    <style name="Typeface" />
+
+    <style name="Tint.Classic">
+        <item name="colorPrimary">#FF1F2A12</item>
+        <item name="colorAccent">#FF1F2A12</item>
+        <item name="primaryColor">#FF1F2A12</item>
+        <item name="primaryInverseColor">#FFC4CFA1</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#801F2A12</item>
+        <item name="primaryColorTrans80">#CC1F2A12</item>
+        <item name="primaryColorInverseTrans50">#80C4CFA1</item>
+        <item name="primaryColorInverseTrans80">#CCC4CFA1</item>
+        <item name="primaryColorInverseTrans90">#E6C4CFA1</item>
+        <item name="primaryShadeColor">#1A1F2A12</item>
+        <item name="primaryShadeDarkColor">#331F2A12</item>
+        <item name="dialogShadeColor">#80C4CFA1</item>
+        <item name="tintGroundColor">#FFC4CFA1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+    </style>
+
+    <style name="Tint.Paper">
+        <item name="colorPrimary">#FF161614</item>
+        <item name="colorAccent">#FF161614</item>
+        <item name="primaryColor">#FF161614</item>
+        <item name="primaryInverseColor">#FFE9E7DF</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#80161614</item>
+        <item name="primaryColorTrans80">#CC161614</item>
+        <item name="primaryColorInverseTrans50">#80E9E7DF</item>
+        <item name="primaryColorInverseTrans80">#CCE9E7DF</item>
+        <item name="primaryColorInverseTrans90">#E6E9E7DF</item>
+        <item name="primaryShadeColor">#1A161614</item>
+        <item name="primaryShadeDarkColor">#33161614</item>
+        <item name="dialogShadeColor">#80E9E7DF</item>
+        <item name="tintGroundColor">#FFE9E7DF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+    </style>
+
+    <style name="Tint.Amber">
+        <item name="colorPrimary">#FFFFB000</item>
+        <item name="colorAccent">#FFFFB000</item>
+        <item name="primaryColor">#FFFFB000</item>
+        <item name="primaryInverseColor">#FF1B1408</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#80FFB000</item>
+        <item name="primaryColorTrans80">#CCFFB000</item>
+        <item name="primaryColorInverseTrans50">#801B1408</item>
+        <item name="primaryColorInverseTrans80">#CC1B1408</item>
+        <item name="primaryColorInverseTrans90">#E61B1408</item>
+        <item name="primaryShadeColor">#1AFFB000</item>
+        <item name="primaryShadeDarkColor">#33FFB000</item>
+        <item name="dialogShadeColor">#801B1408</item>
+        <item name="tintGroundColor">#FF1B1408</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
+    <style name="Tint.Ice">
+        <item name="colorPrimary">#FF0F2530</item>
+        <item name="colorAccent">#FF0F2530</item>
+        <item name="primaryColor">#FF0F2530</item>
+        <item name="primaryInverseColor">#FFD6E6EC</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#800F2530</item>
+        <item name="primaryColorTrans80">#CC0F2530</item>
+        <item name="primaryColorInverseTrans50">#80D6E6EC</item>
+        <item name="primaryColorInverseTrans80">#CCD6E6EC</item>
+        <item name="primaryColorInverseTrans90">#E6D6E6EC</item>
+        <item name="primaryShadeColor">#1A0F2530</item>
+        <item name="primaryShadeDarkColor">#330F2530</item>
+        <item name="dialogShadeColor">#80D6E6EC</item>
+        <item name="tintGroundColor">#FFD6E6EC</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+    </style>
+
+    <style name="Tint.Terminal">
+        <item name="colorPrimary">#FF5CF07A</item>
+        <item name="colorAccent">#FF5CF07A</item>
+        <item name="primaryColor">#FF5CF07A</item>
+        <item name="primaryInverseColor">#FF0C120C</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#805CF07A</item>
+        <item name="primaryColorTrans80">#CC5CF07A</item>
+        <item name="primaryColorInverseTrans50">#800C120C</item>
+        <item name="primaryColorInverseTrans80">#CC0C120C</item>
+        <item name="primaryColorInverseTrans90">#E60C120C</item>
+        <item name="primaryShadeColor">#1A5CF07A</item>
+        <item name="primaryShadeDarkColor">#335CF07A</item>
+        <item name="dialogShadeColor">#800C120C</item>
+        <item name="tintGroundColor">#FF0C120C</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
+    <style name="Tint.Dark">
+        <item name="colorPrimary">#FFE8E6DC</item>
+        <item name="colorAccent">#FFE8E6DC</item>
+        <item name="primaryColor">#FFE8E6DC</item>
+        <item name="primaryInverseColor">#FF141414</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#80E8E6DC</item>
+        <item name="primaryColorTrans80">#CCE8E6DC</item>
+        <item name="primaryColorInverseTrans50">#80141414</item>
+        <item name="primaryColorInverseTrans80">#CC141414</item>
+        <item name="primaryColorInverseTrans90">#E6141414</item>
+        <item name="primaryShadeColor">#1AE8E6DC</item>
+        <item name="primaryShadeDarkColor">#33E8E6DC</item>
+        <item name="dialogShadeColor">#80141414</item>
+        <item name="tintGroundColor">#FF141414</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
+    <style name="Tint.Backlight">
+        <item name="colorPrimary">#FF0F2A24</item>
+        <item name="colorAccent">#FF0F2A24</item>
+        <item name="primaryColor">#FF0F2A24</item>
+        <item name="primaryInverseColor">#FF9FD3C7</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#800F2A24</item>
+        <item name="primaryColorTrans80">#CC0F2A24</item>
+        <item name="primaryColorInverseTrans50">#809FD3C7</item>
+        <item name="primaryColorInverseTrans80">#CC9FD3C7</item>
+        <item name="primaryColorInverseTrans90">#E69FD3C7</item>
+        <item name="primaryShadeColor">#1A0F2A24</item>
+        <item name="primaryShadeDarkColor">#330F2A24</item>
+        <item name="dialogShadeColor">#809FD3C7</item>
+        <item name="tintGroundColor">#FF9FD3C7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+    </style>
+
+    <style name="Tint.Forest">
+        <item name="colorPrimary">#FFF3ECD8</item>
+        <item name="colorAccent">#FFF3ECD8</item>
+        <item name="primaryColor">#FFF3ECD8</item>
+        <item name="primaryInverseColor">#FF1F3A2E</item>
+        <item name="primaryTextShadowColor">#00000000</item>
+        <item name="primaryColorTrans50">#80F3ECD8</item>
+        <item name="primaryColorTrans80">#CCF3ECD8</item>
+        <item name="primaryColorInverseTrans50">#801F3A2E</item>
+        <item name="primaryColorInverseTrans80">#CC1F3A2E</item>
+        <item name="primaryColorInverseTrans90">#E61F3A2E</item>
+        <item name="primaryShadeColor">#1AF3ECD8</item>
+        <item name="primaryShadeDarkColor">#33F3ECD8</item>
+        <item name="dialogShadeColor">#801F3A2E</item>
+        <item name="tintGroundColor">#FF1F3A2E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+
+    <!-- Typefaces: one for the whole launcher -->
+    <style name="Typeface.Terminal">
+        <item name="mainFontFamily">@font/vt323</item>
+    </style>
+
+    <style name="Typeface.Pixel">
+        <item name="mainFontFamily">@font/pixelify_sans</item>
+    </style>
+
+    <style name="Typeface.Blocky">
+        <item name="mainFontFamily">@font/silkscreen</item>
+    </style>
+
+    <style name="Typeface.Dot">
+        <item name="mainFontFamily">@font/dotgothic16</item>
+    </style>
+
+    <style name="Typeface.Mono">
+        <item name="mainFontFamily">@font/ibm_plex_mono</item>
+    </style>
+
+</resources>
