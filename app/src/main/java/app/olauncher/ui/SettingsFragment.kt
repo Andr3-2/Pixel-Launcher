@@ -26,6 +26,8 @@ import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.PixelTheme
 import app.olauncher.helper.PixelIcons
+import app.olauncher.helper.SystemColors
+import androidx.core.view.isVisible
 import app.olauncher.data.Prefs
 import app.olauncher.databinding.DialogNotWorkingBinding
 import app.olauncher.databinding.FragmentSettingsBinding
@@ -399,6 +401,11 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             // Back to Olauncher's look: a plain black or white wallpaper to match
             setPlainWallpaper(prefs.appTheme)
         } else viewModel.applyTintWallpapers()
+        if (prefs.systemColors) {
+            val tint = PixelTheme.tint(id)
+            if (tint != null) SystemColors.apply(requireContext(), prefs, tint)
+            else SystemColors.restore(requireContext(), prefs)
+        }
         requireActivity().recreate()
     }
 
@@ -474,6 +481,38 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             prefs.gridRows = id.toInt()
             viewModel.refreshHome(true)
             buildSelects()
+        }
+
+        buildPhoneColors()
+    }
+
+    /** Phone colours: keep the phone's own Material You colours, or set them from the tint. */
+    private fun buildPhoneColors() {
+        val tint = PixelTheme.tint(prefs.tint)
+        val shown = SystemColors.isSupported() && tint != null
+        binding.phoneColorsLayout.isVisible = shown
+        binding.phoneColorsSelect.isVisible = shown
+        val needsGrant = shown && prefs.systemColors && !SystemColors.canWrite(requireContext())
+        binding.phoneColorsHint.isVisible = needsGrant
+        if (!shown) return
+        if (needsGrant) {
+            val command = SystemColors.grantCommand(requireContext())
+            binding.phoneColorsHint.text = getString(R.string.phone_colors_needs_grant, command)
+            binding.phoneColorsHint.setOnClickListener {
+                val clipboard = requireContext().getSystemService(android.content.ClipboardManager::class.java)
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("adb", command))
+                requireContext().showToast(getString(R.string.phone_colors_copied))
+            }
+        } else if (prefs.systemColors && prefs.systemColorsBackup == null && tint != null) {
+            // Turned on before the grant: apply now that it is there
+            SystemColors.apply(requireContext(), prefs, tint)
+        }
+        val options = listOf("keep" to getString(R.string.phone_colors_keep), "match" to getString(R.string.phone_colors_match))
+        select(binding.phoneColorsSelect, options, if (prefs.systemColors) "match" else "keep", columns = 2) { id ->
+            prefs.systemColors = id == "match"
+            if (prefs.systemColors) PixelTheme.tint(prefs.tint)?.let { SystemColors.apply(requireContext(), prefs, it) }
+            else SystemColors.restore(requireContext(), prefs)
+            buildPhoneColors()
         }
     }
 

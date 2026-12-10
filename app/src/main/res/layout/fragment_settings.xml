@@ -98,6 +98,40 @@
                     android:paddingHorizontal="8dp" />
 
                 <FrameLayout
+                    android:id="@+id/phoneColorsLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        style="@style/TextSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:paddingVertical="8dp"
+                        android:text="@string/phone_colors"
+                        android:textColor="?attr/primaryColor" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/phoneColorsSelect"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp" />
+
+                <TextView
+                    android:id="@+id/phoneColorsHint"
+                    style="@style/TextSmall"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:paddingHorizontal="8dp"
+                    android:textIsSelectable="false"
+                    android:visibility="gone" />
+
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">

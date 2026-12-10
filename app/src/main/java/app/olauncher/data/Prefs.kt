@@ -247,6 +247,16 @@ class Prefs(context: Context) {
         get() = prefs.getString(TYPEFACE, "terminal").toString()
         set(value) = prefs.edit { putString(TYPEFACE, value) }
 
+    /** Whether the phone's Material You colours follow the tint (needs WRITE_SECURE_SETTINGS). */
+    var systemColors: Boolean
+        get() = prefs.getBoolean("SYSTEM_COLORS", false)
+        set(value) = prefs.edit { putBoolean("SYSTEM_COLORS", value) }
+
+    /** The phone's colour setting from before the launcher changed it ("" if it was unset). */
+    var systemColorsBackup: String?
+        get() = prefs.getString("SYSTEM_COLORS_BACKUP", null)
+        set(value) = prefs.edit { putString("SYSTEM_COLORS_BACKUP", value) }
+
     /** Lock-screen wallpaper art id from [PixelTheme.arts]. */
     var lockArt: String
         get() = prefs.getString(LOCK_ART, "sunset").toString()
