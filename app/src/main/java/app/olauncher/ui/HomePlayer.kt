@@ -46,12 +46,6 @@ class HomePlayer(
             render()
         }
 
-    /** The track the user closed with ×. It stays hidden until another track plays or it plays again. */
-    private var dismissedKey: String? = null
-
-    // Set once the closed track has stopped or paused, so playing it again brings the bar back
-    private var dismissedStopped = false
-
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { list ->
         setControllers(list.orEmpty())
     }
@@ -68,13 +62,6 @@ class HomePlayer(
         binding.playerPlay.setOnClickListener {
             val c = controller ?: return@setOnClickListener
             if (isPlaying(c.playbackState)) c.transportControls.pause() else c.transportControls.play()
-        }
-        binding.playerClose.setOnClickListener {
-            val c = controller ?: return@setOnClickListener
-            dismissedKey = trackKey(c)
-            dismissedStopped = false
-            c.transportControls.stop()
-            render()
         }
         binding.playerBar.setOnClickListener { openPlayerApp() }
     }
@@ -131,12 +118,7 @@ class HomePlayer(
         val wasVisible = binding.playerBar.isVisible
         val state = c?.playbackState
         val playing = isPlaying(state)
-        if (dismissedKey != null) {
-            if (!playing) dismissedStopped = true
-            if (c != null && (trackKey(c) != dismissedKey || (playing && dismissedStopped))) dismissedKey = null
-        }
-        val show = enabled && started && c != null && isShowable(state) &&
-                (dismissedKey == null || trackKey(c) != dismissedKey)
+        val show = enabled && started && c != null && isShowable(state)
         binding.playerBar.isVisible = show
         if (show && c != null) {
             val metadata = c.metadata
@@ -181,9 +163,6 @@ class HomePlayer(
         if (c.sessionActivity?.let { context.sendFromLauncher(it) } == true) return
         context.packageManager.getLaunchIntentForPackage(c.packageName)?.let { context.startActivity(it) }
     }
-
-    private fun trackKey(c: MediaController): String =
-        c.packageName + "|" + c.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
 
     private fun isPlaying(state: PlaybackState?): Boolean = when (state?.state) {
         PlaybackState.STATE_PLAYING,

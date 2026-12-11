@@ -228,7 +228,6 @@
     <string name="player_previous">Faixa anterior</string>
     <string name="player_next">Próxima faixa</string>
     <string name="player_play_pause">Tocar ou pausar</string>
-    <string name="player_stop">Parar e esconder o player</string>
     <string name="player_allow_access">Permitir acesso às notificações para música e mensagens</string>
     <string name="player_access_explained">O player de música e a lista de chamadas e mensagens leem as notificações deste celular. Ative o acesso para o Olauncher.</string>
 </resources><!-- Portuguese -->

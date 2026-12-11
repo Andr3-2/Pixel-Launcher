@@ -157,7 +157,6 @@
     <string name="player_previous">Previous track</string>
     <string name="player_next">Next track</string>
     <string name="player_play_pause">Play or pause</string>
-    <string name="player_stop">Stop and hide the player</string>
     <string name="player_allow_access">Allow notification access for music and messages</string>
     <string name="player_access_explained">The music player and the calls and messages list read your notifications on this phone. Turn on access for Olauncher.</string>
     <string name="system_default">System</string>
