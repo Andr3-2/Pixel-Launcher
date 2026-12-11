@@ -401,26 +401,15 @@
         </LinearLayout>
 
         <!-- App grid: 4 columns, fixed rows, never scrolls, kept at the bottom above Other apps. Rows are added in code. -->
-        <FrameLayout
+        <LinearLayout
+            android:id="@+id/homeGrid"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp"
-            android:layout_weight="1">
-
-            <!-- Animated lock art in the space the grid rows leave free -->
-            <app.olauncher.ui.HomeArtView
-                android:id="@+id/homeArt"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <LinearLayout
-                android:id="@+id/homeGrid"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="bottom"
-                android:orientation="vertical" />
-        </FrameLayout>
+            android:gravity="bottom"
+            android:layout_weight="1"
+            android:orientation="vertical" />
         <TextView
             android:id="@+id/firstRunTips"
             style="@style/TextSmall"

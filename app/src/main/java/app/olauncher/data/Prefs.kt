@@ -50,7 +50,6 @@ class Prefs(context: Context) {
     private val TINT = "TINT"
     private val TYPEFACE = "TYPEFACE"
     private val LOCK_ART = "LOCK_ART"
-    private val HOME_ART = "HOME_ART"
     private val HOME_ITEMS = "HOME_ITEMS"
     private val GRID_ROWS = "GRID_ROWS"
     private val ICON_DETAIL = "ICON_DETAIL"
@@ -267,11 +266,6 @@ class Prefs(context: Context) {
     var lockArt: String
         get() = prefs.getString(LOCK_ART, "sunset").toString()
         set(value) = prefs.edit { putString(LOCK_ART, value) }
-
-    /** Draw the lock art, animated, in the free space above the Home grid. */
-    var homeArt: Boolean
-        get() = prefs.getBoolean(HOME_ART, true)
-        set(value) = prefs.edit { putBoolean(HOME_ART, value) }
 
     /** Ordered home grid apps as JSON, or null before the first load (then the old 8 slots are migrated). */
     var homeItemsJson: String?

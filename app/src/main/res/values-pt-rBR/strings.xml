@@ -159,7 +159,6 @@
     <string name="phone_colors_needs_grant">Para o launcher mudar as cores do telefone, conecte um computador e rode uma vez:\n%1$s</string>
     <string name="phone_colors_copied">Comando copiado</string>
     <string name="lock_screen_art">Arte da tela de bloqueio</string>
-    <string name="home_art">Arte na tela inicial</string>
     <string name="animate_lock_art">Animar arte de bloqueio</string>
     <string name="animate_lock_art_hint">Ao ativar abre a pré-visualização do papel de parede: toque em Definir e depois em Tela inicial e tela de bloqueio. A tela inicial continua lisa: a arte só aparece com o telefone bloqueado. Desative aqui para voltar às imagens fixas.</string>
     <string name="lock_art_wallpaper">Arte de bloqueio pixel</string>

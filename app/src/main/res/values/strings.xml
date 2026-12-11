@@ -86,7 +86,6 @@
     <string name="phone_colors_needs_grant">To let the launcher change the phone\'s colours, connect a computer and run once:\n%1$s</string>
     <string name="phone_colors_copied">Command copied</string>
     <string name="lock_screen_art">Lock screen art</string>
-    <string name="home_art">Art on Home</string>
     <string name="animate_lock_art">Animate lock art</string>
     <string name="animate_lock_art_hint">Turning it on opens the wallpaper preview: tap Set wallpaper, then Home screen and lock screen. Home stays plain: the art only shows while the phone is locked. Turn it off here to go back to the still pictures.</string>
     <string name="lock_art_wallpaper">Pixel lock art</string>

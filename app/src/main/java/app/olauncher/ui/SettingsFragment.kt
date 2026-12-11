@@ -107,7 +107,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.musicPlayer -> toggleMusicPlayer()
             R.id.callsAndMessages -> toggleCallsAndMessages()
             R.id.weatherToggle -> toggleWeather()
-            R.id.homeArtToggle -> toggleHomeArt()
             R.id.lockAnimToggle -> toggleLockAnimation()
             R.id.calendarToggle -> { prefs.showCalendar = !prefs.showCalendar; populateWidgetToggles() }
             R.id.checklistToggle -> { prefs.showChecklist = !prefs.showChecklist; populateWidgetToggles() }
@@ -149,7 +148,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.musicPlayer.setOnClickListener(this)
         binding.callsAndMessages.setOnClickListener(this)
         binding.weatherToggle.setOnClickListener(this)
-        binding.homeArtToggle.setOnClickListener(this)
         binding.lockAnimToggle.setOnClickListener(this)
         binding.calendarToggle.setOnClickListener(this)
         binding.checklistToggle.setOnClickListener(this)
@@ -246,11 +244,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         } catch (e: Exception) {
             requireContext().showToast(getString(R.string.lock_art_wallpaper_missing))
         }
-    }
-
-    private fun toggleHomeArt() {
-        prefs.homeArt = !prefs.homeArt
-        binding.homeArtToggle.text = getString(if (prefs.homeArt) R.string.on else R.string.off)
     }
 
     private fun toggleWeather() {
@@ -594,8 +587,6 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.lockAnimLayout.visibility = binding.lockArtLayout.visibility
         binding.lockAnimHint.visibility = binding.lockArtLayout.visibility
         binding.lockAnimToggle.text = getString(if (LockArtWallpaper.isActive(requireContext())) R.string.on else R.string.off)
-        binding.homeArtLayout.visibility = if (HomeArtView.ENABLED) binding.lockArtLayout.visibility else View.GONE
-        binding.homeArtToggle.text = getString(if (prefs.homeArt) R.string.on else R.string.off)
         val hidden = prefs.hiddenApps.size
         binding.hiddenApps.text = if (hidden > 0) getString(R.string.hidden_apps_count, hidden) else getString(R.string.hidden_apps)
     }

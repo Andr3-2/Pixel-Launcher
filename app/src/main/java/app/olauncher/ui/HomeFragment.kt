@@ -162,7 +162,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 widgets?.fitTo(grid.height, prefs.gridRows)
             }
         }
-        binding.homeArt.grid = binding.homeGrid
         binding.homeGrid.setOnDragListener { _, event -> onGridDrag(event) }
 
         player = HomePlayer(requireContext(), binding, viewLifecycleOwner.lifecycleScope) {
@@ -190,12 +189,10 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     override fun onStart() {
         super.onStart()
         player?.start()
-        binding.homeArt.setRunning(true)
     }
 
     override fun onStop() {
         player?.stop()
-        binding.homeArt.setRunning(false)
         super.onStop()
     }
 
@@ -211,7 +208,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         requireActivity().onBackPressedDispatcher.addCallback(editBackCallback)
         promptsFor = null
         populateHomeScreen()
-        binding.homeArt.refresh()
         viewModel.isOlauncherDefault()
         refreshWeather()
         widgets?.refresh()
@@ -513,7 +509,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 row.layoutParams = params
             }
         }
-        _binding?.homeArt?.invalidate()
     }
 
     private fun cellClicked(index: Int) {
