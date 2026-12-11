@@ -20,6 +20,11 @@ import kotlin.math.min
  */
 class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
+    companion object {
+        /** Parked for now: off everywhere, and its Theme toggle is hidden. Flip to bring it back. */
+        const val ENABLED = false
+    }
+
     /** The grid this view sits behind; its rows' total height is kept clear. */
     var grid: ViewGroup? = null
 
@@ -35,7 +40,7 @@ class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         override fun run() {
             frame++
             invalidate()
-            postDelayed(this, FRAME_MS)
+            postDelayed(this, Const.FRAME_MS)
         }
     }
 
@@ -47,7 +52,7 @@ class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     /** Re-reads the tint, the art and the setting. */
     fun refresh() {
         val tint = PixelTheme.tint(prefs.tint)
-        art = if (tint != null && prefs.homeArt) prefs.lockArt else "plain"
+        art = if (ENABLED && tint != null && prefs.homeArt) prefs.lockArt else "plain"
         ink = tint?.ink ?: 0
         visibility = if (art == "plain") GONE else VISIBLE
         updateTicking()
@@ -63,7 +68,7 @@ class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     private fun updateTicking() {
         removeCallbacks(tick)
         val animate = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-        if (running && animate && art != "plain" && isAttachedToWindow) postDelayed(tick, FRAME_MS)
+        if (running && animate && art != "plain" && isAttachedToWindow) postDelayed(tick, Const.FRAME_MS)
     }
 
     override fun onAttachedToWindow() {
@@ -91,12 +96,12 @@ class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         for (y in 0 until PixelArt.H) for (x in 0 until PixelArt.W) {
             val v = cells[y * PixelArt.W + x].toInt()
             if (v == 0) continue
-            fill.color = (ink and 0x00FFFFFF) or ((if (v == 1) FULL_ALPHA else DIM_ALPHA) shl 24)
+            fill.color = (ink and 0x00FFFFFF) or ((if (v == 1) Const.FULL_ALPHA else Const.DIM_ALPHA) shl 24)
             canvas.drawRect(left + x * cell, top + y * cell, left + (x + 1) * cell, top + (y + 1) * cell, fill)
         }
     }
 
-    private companion object {
+    private object Const {
         const val FRAME_MS = 140L
         // Fainter than the lock screen (full 100%, dim 40%) so the art sits behind the apps
         const val FULL_ALPHA = 0x99 // 60%

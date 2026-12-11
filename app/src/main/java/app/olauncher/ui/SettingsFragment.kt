@@ -576,7 +576,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
         binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
         binding.lockArtSelect.visibility = binding.lockArtLayout.visibility
-        binding.homeArtLayout.visibility = binding.lockArtLayout.visibility
+        binding.homeArtLayout.visibility = if (HomeArtView.ENABLED) binding.lockArtLayout.visibility else View.GONE
         binding.homeArtToggle.text = getString(if (prefs.homeArt) R.string.on else R.string.off)
         val hidden = prefs.hiddenApps.size
         binding.hiddenApps.text = if (hidden > 0) getString(R.string.hidden_apps_count, hidden) else getString(R.string.hidden_apps)
