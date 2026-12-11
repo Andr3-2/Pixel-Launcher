@@ -19,6 +19,8 @@ import app.olauncher.R
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
 import app.olauncher.databinding.AdapterAppDrawerBinding
+import app.olauncher.databinding.AdapterAppDrawerMenuBinding
+import app.olauncher.databinding.AdapterAppDrawerRenameBinding
 import app.olauncher.databinding.AdapterPrivateSpaceHeaderBinding
 import app.olauncher.helper.appLabelMatches
 import app.olauncher.helper.hideKeyboard
@@ -93,7 +95,7 @@ class AppDrawerAdapter(
             )
 
             else -> ViewHolder(
-                AdapterAppDrawerBinding.inflate(
+                                AdapterAppDrawerBinding.inflate(
                     LayoutInflater.from(parent.context),
                     parent,
                     false
@@ -256,6 +258,18 @@ class AppDrawerAdapter(
             private val ICON_LOADER = Executors.newFixedThreadPool(2)
         }
 
+        // What the row shows now; the menu and rename listeners are set once and read these
+        private var appModel: AppModel? = null
+        private var flag = Constants.FLAG_LAUNCH_APP
+        private var appDeleteListener: (AppModel) -> Unit = {}
+        private var appInfoListener: (AppModel) -> Unit = {}
+        private var appHideListener: (AppModel, Int) -> Unit = { _, _ -> }
+        private var appRenameListener: (AppModel, String) -> Unit = { _, _ -> }
+
+        // Inflated from their ViewStubs the first time a row needs them
+        private var menu: AdapterAppDrawerMenuBinding? = null
+        private var rename: AdapterAppDrawerRenameBinding? = null
+
         fun bind(
             flag: Int,
             appLabelGravity: Int,
@@ -267,8 +281,15 @@ class AppDrawerAdapter(
             appHideListener: (AppModel, Int) -> Unit,
             appRenameListener: (AppModel, String) -> Unit,
         ) = with(binding) {
-            appHideLayout.visibility = View.GONE
-            renameLayout.visibility = View.GONE
+            this@ViewHolder.appModel = appModel
+            this@ViewHolder.flag = flag
+            this@ViewHolder.appDeleteListener = appDeleteListener
+            this@ViewHolder.appInfoListener = appInfoListener
+            this@ViewHolder.appHideListener = appHideListener
+            this@ViewHolder.appRenameListener = appRenameListener
+
+            menu?.root?.visibility = View.GONE
+            rename?.root?.visibility = View.GONE
             appTitle.visibility = View.VISIBLE
 
             // Show indicators in title based on app type and state
@@ -281,104 +302,104 @@ class AppDrawerAdapter(
             loadIcon(appModel)
 
             appTitle.setOnClickListener { clickListener(appModel) }
-
             appTitle.setOnLongClickListener {
-                if (appModel.appPackage.isNotEmpty()) {
-                    appDelete.alpha = when (
-                        appModel is AppModel.PinnedShortcut || !root.context.isSystemApp(appModel.appPackage, appModel.user)
-                    ) {
-                        true -> 1.0f
-                        false -> 0.5f
-                    }
-                    appDelete.text = if (appModel is AppModel.PinnedShortcut)
-                        root.context.getString(R.string.remove)
-                    else
-                        root.context.getString(R.string.delete)
-                    appHide.text = if (flag == Constants.FLAG_HIDDEN_APPS)
-                        root.context.getString(R.string.adapter_show)
-                    else
-                        root.context.getString(R.string.adapter_hide)
-                    appTitle.visibility = View.INVISIBLE
-                    appHide.alpha = when (appModel is AppModel.PinnedShortcut) {
-                        true -> 0.5f
-                        false -> 1.0f
-                    }
-                    appHideLayout.visibility = View.VISIBLE
-                    // Only allow renaming non hidden apps
-                    appRename.isVisible = flag != Constants.FLAG_HIDDEN_APPS
-                }
+                if (appModel.appPackage.isNotEmpty()) showMenu(appModel)
                 true
             }
-
-            // Configure rename behavior
-            appRename.setOnClickListener {
-                if (appModel.appPackage.isNotEmpty()) {
-                    etAppRename.hint = getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                    etAppRename.setText(appModel.appLabel)
-                    etAppRename.setSelectAllOnFocus(true)
-                    renameLayout.visibility = View.VISIBLE
-                    appHideLayout.visibility = View.GONE
-                    etAppRename.showKeyboard()
-                    etAppRename.imeOptions = EditorInfo.IME_ACTION_DONE
-                }
-            }
-            etAppRename.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
-                appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
-            }
-            etAppRename.addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    etAppRename.hint = getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                }
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) {
-                }
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    etAppRename.hint = ""
-                }
-            })
-            etAppRename.setOnEditorActionListener { _, actionCode, _ ->
-                if (actionCode == EditorInfo.IME_ACTION_DONE) {
-                    val renameLabel = etAppRename.text.toString().trim()
-                    if (renameLabel.isNotBlank() && appModel.appPackage.isNotBlank()) {
-                        appRenameListener(appModel, renameLabel)
-                        renameLayout.visibility = View.GONE
-                    }
-                    true
-                }
-                false
-            }
-            tvSaveRename.setOnClickListener {
-                etAppRename.hideKeyboard()
-                val renameLabel = etAppRename.text.toString().trim()
-                if (renameLabel.isNotBlank() && appModel.appPackage.isNotBlank()) {
-                    appRenameListener(appModel, renameLabel)
-                    renameLayout.visibility = View.GONE
-                } else {
-                    appRenameListener(
-                        appModel,
-                        getAppName(etAppRename.context, appModel.appPackage, appModel.user)
-                    )
-                    renameLayout.visibility = View.GONE
-                }
-            }
-            appInfo.setOnClickListener { appInfoListener(appModel) }
-            appDelete.setOnClickListener { appDeleteListener(appModel) }
-            appMenuClose.setOnClickListener {
-                appHideLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
-            }
-            appRenameClose.setOnClickListener {
-                renameLayout.visibility = View.GONE
-                appTitle.visibility = View.VISIBLE
-            }
-            appHide.setOnClickListener { appHideListener(appModel, bindingAdapterPosition) }
         }
+
+        private fun showMenu(appModel: AppModel) {
+            val m = menu()
+            val context = binding.root.context
+            m.appDelete.alpha =
+                if (appModel is AppModel.PinnedShortcut || !context.isSystemApp(appModel.appPackage, appModel.user)) 1.0f
+                else 0.5f
+            m.appDelete.text = context.getString(
+                if (appModel is AppModel.PinnedShortcut) R.string.remove else R.string.delete
+            )
+            m.appHide.text = context.getString(
+                if (flag == Constants.FLAG_HIDDEN_APPS) R.string.adapter_show else R.string.adapter_hide
+            )
+            m.appHide.alpha = if (appModel is AppModel.PinnedShortcut) 0.5f else 1.0f
+            // Only allow renaming non hidden apps
+            m.appRename.isVisible = flag != Constants.FLAG_HIDDEN_APPS
+            binding.appTitle.visibility = View.INVISIBLE
+            m.root.visibility = View.VISIBLE
+        }
+
+        private fun menu(): AdapterAppDrawerMenuBinding = menu ?: AdapterAppDrawerMenuBinding
+            .bind(binding.appMenuStub.inflate()).also { m ->
+                menu = m
+                m.appRename.setOnClickListener { startRename() }
+                m.appInfo.setOnClickListener { appModel?.let(appInfoListener) }
+                m.appDelete.setOnClickListener { appModel?.let(appDeleteListener) }
+                m.appHide.setOnClickListener { appModel?.let { appHideListener(it, bindingAdapterPosition) } }
+                m.appMenuClose.setOnClickListener {
+                    m.root.visibility = View.GONE
+                    binding.appTitle.visibility = View.VISIBLE
+                }
+            }
+
+        private fun startRename() {
+            val appModel = appModel ?: return
+            if (appModel.appPackage.isEmpty()) return
+            val r = rename()
+            r.etAppRename.hint = getAppName(r.etAppRename.context, appModel.appPackage, appModel.user)
+            r.etAppRename.setText(appModel.appLabel)
+            r.etAppRename.setSelectAllOnFocus(true)
+            r.root.visibility = View.VISIBLE
+            menu?.root?.visibility = View.GONE
+            r.etAppRename.showKeyboard()
+            r.etAppRename.imeOptions = EditorInfo.IME_ACTION_DONE
+        }
+
+        private fun rename(): AdapterAppDrawerRenameBinding = rename ?: AdapterAppDrawerRenameBinding
+            .bind(binding.appRenameStub.inflate()).also { r ->
+                rename = r
+                val field = r.etAppRename
+                field.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+                    binding.appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
+                }
+                // Added once per row (it used to be added again on every bind)
+                field.addTextChangedListener(object : TextWatcher {
+                    override fun afterTextChanged(s: Editable?) {
+                        val app = appModel ?: return
+                        field.hint = getAppName(field.context, app.appPackage, app.user)
+                    }
+
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                        field.hint = ""
+                    }
+                })
+                field.setOnEditorActionListener { _, actionCode, _ ->
+                    if (actionCode == EditorInfo.IME_ACTION_DONE) {
+                        val app = appModel
+                        val renameLabel = field.text.toString().trim()
+                        if (app != null && renameLabel.isNotBlank() && app.appPackage.isNotBlank()) {
+                            appRenameListener(app, renameLabel)
+                            r.root.visibility = View.GONE
+                        }
+                        true
+                    } else false
+                }
+                r.tvSaveRename.setOnClickListener {
+                    val app = appModel ?: return@setOnClickListener
+                    field.hideKeyboard()
+                    val renameLabel = field.text.toString().trim()
+                    appRenameListener(
+                        app,
+                        if (renameLabel.isNotBlank() && app.appPackage.isNotBlank()) renameLabel
+                        else getAppName(field.context, app.appPackage, app.user)
+                    )
+                    r.root.visibility = View.GONE
+                }
+                r.appRenameClose.setOnClickListener {
+                    r.root.visibility = View.GONE
+                    binding.appTitle.visibility = View.VISIBLE
+                }
+            }
 
         private fun getAppName(context: Context, appPackage: String, user: UserHandle): String {
             val launcherApps = context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps

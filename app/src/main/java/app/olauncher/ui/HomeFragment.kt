@@ -53,6 +53,7 @@ import app.olauncher.helper.PixelIcons
 import app.olauncher.helper.Weather
 import app.olauncher.helper.WeatherRules
 import app.olauncher.helper.dpToPx
+import app.olauncher.helper.perf
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getUserHandleFromString
 import app.olauncher.helper.openAlarmApp
@@ -106,6 +107,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         if (_binding == null) return@registerForActivityResult
         if (granted) refreshWeather(force = true)
         else requireContext().showToast(R.string.weather_permission_denied)
+        promptsFor = null
         renderEditMode()
     }
 
@@ -115,12 +117,26 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     /** While an app is held and dragged in edit mode, its current index, or -1. */
     private var dragging = -1
 
+    /** Grid views kept between renders: one per app slot, the grid rows, and the + slot. */
+    private val cellViews = mutableListOf<View?>()
+    private val rowViews = mutableListOf<LinearLayout>()
+    private var addCellView: View? = null
+
+    /** The edit state the widgets and notices were last drawn for, or null before the first draw. */
+    private var renderedEditing: Boolean? = null
+
+    /** The edit state the permission prompts were last checked for, or null to check again. */
+    private var promptsFor: Boolean? = null
+
+    /** The grid row setting the grid was last built for. */
+    private var renderedGridRows = -1
+
     private val editBackCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = setEditing(false)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        _binding = perf("inflateHome") { FragmentHomeBinding.inflate(inflater, container, false) }
         return binding.root
     }
 
@@ -133,7 +149,6 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
         deviceManager = context?.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, editBackCallback)
         // Keep the info box below the status bar when it is showing (setting, or during a call)
         val basePaddingTop = binding.homeContent.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(binding.homeContent) { content, insets ->
@@ -181,8 +196,17 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         super.onStop()
     }
 
+    override fun onPause() {
+        editBackCallback.remove()
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        // Registered here, not in onViewCreated: after a cold start the activity's own Back handler
+        // is added after the view's start and would win, so Back would not leave edit mode
+        requireActivity().onBackPressedDispatcher.addCallback(editBackCallback)
+        promptsFor = null
         populateHomeScreen()
         viewModel.isOlauncherDefault()
         refreshWeather()
@@ -328,20 +352,27 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 PixelIcons.trimDiskCache(context)
                 available.toMutableList() to pixelIcons
             }
+            // Coming back to Home usually changes nothing: then the grid stays as it is
+            val unchanged = loaded == items && loadedIcons == icons && detail == iconDetail &&
+                    renderedGridRows == prefs.gridRows && binding.homeGrid.childCount > 0
             icons = loadedIcons
             iconDetail = detail
             items = loaded
             if (selected >= items.size) selected = -1
             renderEditMode()
-            renderGrid()
+            if (!unchanged) renderGrid()
         }
     }
 
-    /** Builds [Prefs.gridRows] rows of 4 cells. The grid has a fixed size and never scrolls. */
-    private fun renderGrid() {
+    /**
+     * Builds [Prefs.gridRows] rows of 4 cells. The grid has a fixed size and never scrolls.
+     * Cell views are kept per slot and only re-bound, so moving apps or dragging one inflates nothing.
+     */
+    private fun renderGrid(): Unit = perf("renderGrid") {
         val grid = binding.homeGrid
         grid.removeAllViews()
         val rows = prefs.gridRows
+        renderedGridRows = rows
         val max = HomeApps.COLUMNS * rows
         val shown = items.take(max)
         val showAddSlot = viewModel.homeEditing && items.size < max
@@ -351,49 +382,74 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         val drawnRows = (used + HomeApps.COLUMNS - 1) / HomeApps.COLUMNS
 
         for (r in 0 until drawnRows) {
-            val row = LinearLayout(requireContext()).apply {
+            while (rowViews.size <= r) rowViews += LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight)
             }
+            val row = rowViews[r]
+            row.removeAllViews()
+            row.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, rowHeight)
             for (c in 0 until HomeApps.COLUMNS) {
                 val index = r * HomeApps.COLUMNS + c
-                row.addView(
-                    when {
-                        index < shown.size -> appCell(row, index, shown[index])
-                        index == shown.size && showAddSlot -> addCell(row)
-                        else -> Space(requireContext()).apply {
-                            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                        }
+                val cell = when {
+                    index < shown.size -> appCell(row, index).also { bindCell(it, index, shown[index]) }
+                    index == shown.size && showAddSlot -> addCell(row)
+                    else -> Space(requireContext()).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                     }
-                )
+                }
+                (cell.parent as? ViewGroup)?.removeView(cell)
+                row.addView(cell)
             }
             grid.addView(row)
         }
     }
 
-    private fun appCell(row: ViewGroup, index: Int, item: HomeItem): View {
-        val editing = viewModel.homeEditing
+    /** The view for slot [index], made once; its listeners act on whatever app is in that slot. */
+    private fun appCell(row: ViewGroup, index: Int): View {
+        cellViews.getOrNull(index)?.let { return it }
         val cell = layoutInflater.inflate(R.layout.item_home_app, row, false)
-        setPixelIcon(cell.findViewById(R.id.cellIcon), icons[item.key])
-        cell.findViewById<TextView>(R.id.cellLabel).text = item.label
-        cell.contentDescription = item.label
-        if (editing && index == selected)
-            cell.findViewById<View>(R.id.cellContent).setBackgroundResource(R.drawable.bg_pixel_box)
-        // The held app leaves a dashed hole where it would land
-        if (index == dragging) {
-            cell.findViewById<View>(R.id.cellContent).setBackgroundResource(R.drawable.bg_pixel_box_dashed)
-            cell.findViewById<View>(R.id.cellIcon).visibility = View.INVISIBLE
-            cell.findViewById<View>(R.id.cellLabel).visibility = View.INVISIBLE
-        }
-        cell.findViewById<View>(R.id.cellRemove).apply {
-            isVisible = editing
-            setOnClickListener { removeItem(index) }
-        }
+        cell.findViewById<View>(R.id.cellRemove).setOnClickListener { removeItem(index) }
         cell.setOnTouchListener(cellTouchListener(cell, { cellClicked(index) }, { cellLongClicked(index, cell) }))
         // Keyboard / d-pad and accessibility; touch goes through the listener above
         cell.setOnClickListener { cellClicked(index) }
         cell.setOnLongClickListener { cellLongClicked(index); true }
+        while (cellViews.size < index) cellViews += null
+        if (cellViews.size == index) cellViews += cell else cellViews[index] = cell
         return cell
+    }
+
+    private fun bindCell(cell: View, index: Int, item: HomeItem) {
+        val icon = cell.findViewById<ImageView>(R.id.cellIcon)
+        val label = cell.findViewById<TextView>(R.id.cellLabel)
+        if (cell.getTag(R.id.cellIcon) !== icons[item.key] || cell.getTag(R.id.cellLabel) != iconDetail) {
+            setPixelIcon(icon, icons[item.key])
+            cell.setTag(R.id.cellIcon, icons[item.key])
+            cell.setTag(R.id.cellLabel, iconDetail)
+        }
+        label.text = item.label
+        cell.contentDescription = item.label
+        cell.findViewById<View>(R.id.cellRemove).isVisible = viewModel.homeEditing
+        bindCellState(cell, index)
+    }
+
+    /** Outline for the picked-up app; the dragged app leaves a dashed hole where it would land. */
+    private fun bindCellState(cell: View, index: Int) {
+        val content = cell.findViewById<View>(R.id.cellContent)
+        val held = index == dragging
+        when {
+            held -> content.setBackgroundResource(R.drawable.bg_pixel_box_dashed)
+            viewModel.homeEditing && index == selected -> content.setBackgroundResource(R.drawable.bg_pixel_box)
+            else -> content.background = null
+        }
+        val visibility = if (held) View.INVISIBLE else View.VISIBLE
+        cell.findViewById<View>(R.id.cellIcon).visibility = visibility
+        cell.findViewById<View>(R.id.cellLabel).visibility = visibility
+    }
+
+    /** Selection changes only redraw outlines: nothing is rebuilt or laid out again. */
+    private fun refreshCellStates() {
+        val shown = min(items.size, HomeApps.COLUMNS * prefs.gridRows)
+        for (i in 0 until shown) cellViews.getOrNull(i)?.let { bindCellState(it, i) }
     }
 
     /**
@@ -417,6 +473,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     private fun addCell(row: ViewGroup): View {
+        addCellView?.let { return it }
         val cell = layoutInflater.inflate(R.layout.item_home_app, row, false)
         cell.findViewById<View>(R.id.cellContent).setBackgroundResource(R.drawable.bg_pixel_box_dashed)
         cell.findViewById<View>(R.id.cellIcon).visibility = View.GONE
@@ -427,6 +484,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         cell.contentDescription = getString(R.string.home_add_slot)
         cell.setOnTouchListener(cellTouchListener(cell, ::addSlotClicked, {}))
         cell.setOnClickListener { addSlotClicked() }
+        addCellView = cell
         return cell
     }
 
@@ -456,6 +514,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             launchItem(item)
             return
         }
+        val moving = selected >= 0 && selected != index
         when (selected) {
             -1 -> selected = index
             index -> selected = -1
@@ -465,7 +524,8 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
             }
         }
         renderEditMode()
-        renderGrid()
+        // Picking up or putting down only changes outlines; a move rebinds the slots
+        if (moving) renderGrid() else refreshCellStates()
     }
 
     private fun cellLongClicked(index: Int, cell: View? = null) {
@@ -569,22 +629,37 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         renderGrid()
     }
 
-    private fun renderEditMode() {
+    private fun renderEditMode(): Unit = perf("renderEditMode") {
         val editing = viewModel.homeEditing
         editBackCallback.isEnabled = editing
         binding.editBar.isVisible = editing
         binding.dateTimeLayout.isVisible = !editing && prefs.dateTimeVisibility != Constants.DateTime.OFF
-        binding.editHint.text = items.getOrNull(selected)
-            ?.let { getString(R.string.home_edit_moving, it.label) }
-            ?: getString(R.string.home_edit_hint)
+        // Text layout is slow with the pixel fonts (several ms), so the fixed hint is never
+        // re-set; only the picked-up line is, and only when its text actually changes
+        val picked = items.getOrNull(selected)
+        if (picked != null) {
+            val moving = getString(R.string.home_edit_moving, picked.label)
+            if (binding.editMoving.text?.toString() != moving) binding.editMoving.text = moving
+        }
+        binding.editHint.isVisible = picked == null
+        binding.editMoving.isVisible = picked != null
         // Rename shows only with an app picked up; the dashed + slot adds apps
-        binding.editAdd.isVisible = selected in items.indices
-        binding.editMusicPrompt.isVisible = editing && (prefs.showPlayer || prefs.showNotices) &&
-                !MediaNotificationListener.isEnabled(requireContext())
-        binding.editWeatherPrompt.isVisible = editing && prefs.showWeather && !Weather.hasPermission(requireContext())
+        binding.editAdd.isVisible = picked != null
         player?.enabled = !editing && prefs.showPlayer
-        widgets?.enabled = !editing
-        renderNotices()
+        // Permission prompts: checked when edit mode opens or closes and after a trip away
+        // from Home (onResume clears promptsFor), not on every tap
+        if (promptsFor != editing) {
+            promptsFor = editing
+            binding.editMusicPrompt.isVisible = editing && (prefs.showPlayer || prefs.showNotices) &&
+                    !MediaNotificationListener.isEnabled(requireContext())
+            binding.editWeatherPrompt.isVisible = editing && prefs.showWeather && !Weather.hasPermission(requireContext())
+        }
+        // The widgets and notices only change with edit mode itself, not with each tap inside it
+        if (renderedEditing != editing) {
+            renderedEditing = editing
+            widgets?.enabled = !editing
+            renderNotices()
+        }
     }
 
     // ---- Weather ----
@@ -979,6 +1054,11 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         loadJob?.cancel()
         player?.stop()
         player = null
+        cellViews.clear()
+        rowViews.clear()
+        addCellView = null
+        promptsFor = null
+        renderedEditing = null
         _binding = null
     }
 }

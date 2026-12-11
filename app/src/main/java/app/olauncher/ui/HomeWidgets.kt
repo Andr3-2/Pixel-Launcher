@@ -49,8 +49,10 @@ class HomeWidgets(
     /** Off while editing the home screen. */
     var enabled = true
         set(value) {
+            if (field == value) return
             field = value
-            render()
+            // Only shown or hidden: the rows inside do not change while editing
+            updateRowVisibility()
         }
 
     /** False when the grid would get too cramped; set from the layout pass. */
@@ -87,10 +89,14 @@ class HomeWidgets(
         }
     }
 
+    private fun updateRowVisibility() {
+        binding.widgetRow.isVisible = enabled && fits && (prefs.showCalendar || prefs.showChecklist)
+    }
+
     fun render() {
         val calendar = prefs.showCalendar
         val checklist = prefs.showChecklist
-        binding.widgetRow.isVisible = enabled && fits && (calendar || checklist)
+        updateRowVisibility()
         binding.calendarWidget.isVisible = calendar
         binding.checklistWidget.isVisible = checklist
         binding.widgetGap.isVisible = calendar && checklist

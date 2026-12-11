@@ -42,6 +42,7 @@ class HomePlayer(
     /** Off while editing the home screen, or when the setting is off. */
     var enabled = true
         set(value) {
+            if (field == value) return
             field = value
             render()
         }

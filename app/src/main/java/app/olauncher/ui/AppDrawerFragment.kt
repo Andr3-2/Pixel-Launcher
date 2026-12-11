@@ -67,7 +67,7 @@ class AppDrawerFragment : BaseFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
-        _binding = FragmentAppDrawerBinding.inflate(inflater, container, false)
+        _binding = app.olauncher.helper.perf("drawer.inflate") { FragmentAppDrawerBinding.inflate(inflater, container, false) }
         return binding.root
     }
 

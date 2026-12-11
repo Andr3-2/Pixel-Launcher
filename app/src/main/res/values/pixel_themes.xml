@@ -26,6 +26,7 @@
         <item name="primaryColor">#FF1F2A12</item>
         <item name="primaryInverseColor">#FFC4CFA1</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#801F2A12</item>
         <item name="primaryColorTrans80">#CC1F2A12</item>
         <item name="primaryColorInverseTrans50">#80C4CFA1</item>
@@ -45,6 +46,7 @@
         <item name="primaryColor">#FF161614</item>
         <item name="primaryInverseColor">#FFE9E7DF</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#80161614</item>
         <item name="primaryColorTrans80">#CC161614</item>
         <item name="primaryColorInverseTrans50">#80E9E7DF</item>
@@ -64,6 +66,7 @@
         <item name="primaryColor">#FFFFB000</item>
         <item name="primaryInverseColor">#FF1B1408</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#80FFB000</item>
         <item name="primaryColorTrans80">#CCFFB000</item>
         <item name="primaryColorInverseTrans50">#801B1408</item>
@@ -83,6 +86,7 @@
         <item name="primaryColor">#FF0F2530</item>
         <item name="primaryInverseColor">#FFD6E6EC</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#800F2530</item>
         <item name="primaryColorTrans80">#CC0F2530</item>
         <item name="primaryColorInverseTrans50">#80D6E6EC</item>
@@ -102,6 +106,7 @@
         <item name="primaryColor">#FF5CF07A</item>
         <item name="primaryInverseColor">#FF0C120C</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#805CF07A</item>
         <item name="primaryColorTrans80">#CC5CF07A</item>
         <item name="primaryColorInverseTrans50">#800C120C</item>
@@ -121,6 +126,7 @@
         <item name="primaryColor">#FFE8E6DC</item>
         <item name="primaryInverseColor">#FF141414</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#80E8E6DC</item>
         <item name="primaryColorTrans80">#CCE8E6DC</item>
         <item name="primaryColorInverseTrans50">#80141414</item>
@@ -140,6 +146,7 @@
         <item name="primaryColor">#FF0F2A24</item>
         <item name="primaryInverseColor">#FF9FD3C7</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#800F2A24</item>
         <item name="primaryColorTrans80">#CC0F2A24</item>
         <item name="primaryColorInverseTrans50">#809FD3C7</item>
@@ -159,6 +166,7 @@
         <item name="primaryColor">#FFF3ECD8</item>
         <item name="primaryInverseColor">#FF1F3A2E</item>
         <item name="primaryTextShadowColor">#00000000</item>
+        <item name="textShadowRadius">0</item>
         <item name="primaryColorTrans50">#80F3ECD8</item>
         <item name="primaryColorTrans80">#CCF3ECD8</item>
         <item name="primaryColorInverseTrans50">#801F3A2E</item>

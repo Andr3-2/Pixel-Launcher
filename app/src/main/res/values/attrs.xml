@@ -3,6 +3,8 @@
     <attr name="primaryColor" format="color" />
     <attr name="primaryInverseColor" format="color" />
     <attr name="primaryTextShadowColor" format="color" />
+    <!-- Blur of the text shadow; 0 in the pixel tints, which have no shadow -->
+    <attr name="textShadowRadius" format="float" />
     <attr name="primaryColorTrans50" format="color" />
     <attr name="primaryColorTrans80" format="color" />
     <attr name="primaryColorInverseTrans90" format="color" />

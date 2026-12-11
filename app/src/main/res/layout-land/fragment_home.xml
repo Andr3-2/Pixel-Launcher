@@ -47,6 +47,17 @@
                 android:text="@string/home_edit_hint"
                 android:textColor="?attr/primaryColorTrans80" />
 
+            <!-- Shown instead of the hint while an app is picked up; two views so putting an app
+                 down only swaps visibility and never lays text out again -->
+            <TextView
+                android:id="@+id/editMoving"
+                style="@style/TextSmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="?attr/primaryColorTrans80"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
