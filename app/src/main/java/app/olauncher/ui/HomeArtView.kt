@@ -81,8 +81,9 @@ class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         var rows = 0
         grid?.let { g -> for (i in 0 until g.childCount) g.getChildAt(i).takeIf { it.visibility != GONE }?.let { rows += it.height } }
         val free = height - rows - gap
-        // Whole device pixels per art pixel keep the squares sharp; no wider than 80% of the screen
-        val cell = floor(min(width * 0.8f / PixelArt.W, free / PixelArt.H))
+        // Whole device pixels per art pixel keep the squares sharp; no wider than 55% of the screen
+        // and 75% of the free height, so it stays a quiet background
+        val cell = floor(min(width * 0.55f / PixelArt.W, free * 0.75f / PixelArt.H))
         if (cell < 2f) return
         val left = floor((width - cell * PixelArt.W) / 2)
         val top = floor((free - cell * PixelArt.H) / 2)
@@ -90,13 +91,15 @@ class HomeArtView @JvmOverloads constructor(context: Context, attrs: AttributeSe
         for (y in 0 until PixelArt.H) for (x in 0 until PixelArt.W) {
             val v = cells[y * PixelArt.W + x].toInt()
             if (v == 0) continue
-            fill.color = if (v == 1) ink else (ink and 0x00FFFFFF) or (DIM_ALPHA shl 24)
+            fill.color = (ink and 0x00FFFFFF) or ((if (v == 1) FULL_ALPHA else DIM_ALPHA) shl 24)
             canvas.drawRect(left + x * cell, top + y * cell, left + (x + 1) * cell, top + (y + 1) * cell, fill)
         }
     }
 
     private companion object {
         const val FRAME_MS = 140L
-        const val DIM_ALPHA = 0x66
+        // Fainter than the lock screen (full 100%, dim 40%) so the art sits behind the apps
+        const val FULL_ALPHA = 0x99 // 60%
+        const val DIM_ALPHA = 0x40 // 25%
     }
 }
