@@ -284,7 +284,7 @@ class AppDrawerAdapter(
 
             menu?.root?.visibility = View.GONE
             rename?.root?.visibility = View.GONE
-            appTitle.visibility = View.VISIBLE
+            showName(true)
 
             // Show indicators in title based on app type and state
             appTitle.text = buildString {
@@ -317,8 +317,17 @@ class AppDrawerAdapter(
             m.appHide.alpha = if (appModel is AppModel.PinnedShortcut) 0.5f else 1.0f
             // Only allow renaming non hidden apps
             m.appRename.isVisible = flag != Constants.FLAG_HIDDEN_APPS
-            binding.appTitle.visibility = View.INVISIBLE
+            showName(false)
             m.root.visibility = View.VISIBLE
+        }
+
+        /** The name, icon and profile dot; hidden together while the menu or rename field shows. */
+        private fun showName(show: Boolean) {
+            val visibility = if (show) View.VISIBLE else View.INVISIBLE
+            binding.appTitle.visibility = visibility
+            binding.appIcon.visibility = visibility
+            binding.otherProfileIndicator.visibility =
+                if (show && appModel?.user != android.os.Process.myUserHandle()) View.VISIBLE else View.INVISIBLE
         }
 
         private fun menu(): AdapterAppDrawerMenuBinding = menu ?: AdapterAppDrawerMenuBinding
@@ -330,7 +339,7 @@ class AppDrawerAdapter(
                 m.appHide.setOnClickListener { appModel?.let { appHideListener(it, bindingAdapterPosition) } }
                 m.appMenuClose.setOnClickListener {
                     m.root.visibility = View.GONE
-                    binding.appTitle.visibility = View.VISIBLE
+                    showName(true)
                 }
             }
 
@@ -341,6 +350,7 @@ class AppDrawerAdapter(
             r.etAppRename.hint = getAppName(r.etAppRename.context, appModel.appPackage, appModel.user)
             r.etAppRename.setText(appModel.appLabel)
             r.etAppRename.setSelectAllOnFocus(true)
+            showName(false)
             r.root.visibility = View.VISIBLE
             menu?.root?.visibility = View.GONE
             r.etAppRename.showKeyboard()
@@ -351,9 +361,6 @@ class AppDrawerAdapter(
             .bind(binding.appRenameStub.inflate()).also { r ->
                 rename = r
                 val field = r.etAppRename
-                field.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
-                    binding.appTitle.visibility = if (hasFocus) View.INVISIBLE else View.VISIBLE
-                }
                 // Added once per row (it used to be added again on every bind)
                 field.addTextChangedListener(object : TextWatcher {
                     override fun afterTextChanged(s: Editable?) {
@@ -374,6 +381,7 @@ class AppDrawerAdapter(
                         if (app != null && renameLabel.isNotBlank() && app.appPackage.isNotBlank()) {
                             appRenameListener(app, renameLabel)
                             r.root.visibility = View.GONE
+                            showName(true)
                         }
                         true
                     } else false
@@ -388,10 +396,11 @@ class AppDrawerAdapter(
                         else getAppName(field.context, app.appPackage, app.user)
                     )
                     r.root.visibility = View.GONE
+                    showName(true)
                 }
                 r.appRenameClose.setOnClickListener {
                     r.root.visibility = View.GONE
-                    binding.appTitle.visibility = View.VISIBLE
+                    showName(true)
                 }
             }
 

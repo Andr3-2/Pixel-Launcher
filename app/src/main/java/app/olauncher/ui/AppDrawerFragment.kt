@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
+import android.view.Gravity
 import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.activityViewModels
@@ -19,6 +20,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.Recycler
 import app.olauncher.MainViewModel
+import androidx.core.view.isVisible
+import androidx.core.os.bundleOf
 import app.olauncher.R
 import app.olauncher.data.AppModel
 import app.olauncher.data.Constants
@@ -84,6 +87,7 @@ class AppDrawerFragment : BaseFragment() {
         initAdapter()
         initObservers()
         initClickListeners()
+        updateHiddenAppsButton()
     }
 
     private fun initViews() {
@@ -97,10 +101,39 @@ class AppDrawerFragment : BaseFragment() {
             binding.search.queryHint = getString(R.string.home_add_hint)
         try {
             searchTextView = binding.search.findViewById(R.id.search_src_text)
-            searchTextView?.gravity = prefs.appLabelAlignment
+            searchTextView?.let { field ->
+                // The label side, centred vertically (gravity START alone also meant TOP)
+                field.gravity = prefs.appLabelAlignment or Gravity.CENTER_VERTICAL
+                centreGlyphs(field)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    /**
+     * Pixel fonts have lopsided ascent and descent, so text centred by its line box sits high or
+     * low. Moves it so the capitals sit in the middle of the field.
+     */
+    private fun centreGlyphs(field: TextView) {
+        field.includeFontPadding = false
+        val metrics = field.paint.fontMetrics
+        val caps = android.graphics.Rect()
+        field.paint.getTextBounds("H", 0, 1, caps)
+        field.translationY = ((metrics.ascent + metrics.descent) - (caps.top + caps.bottom)) / 2f
+    }
+
+    /** Shows "Hidden (n)" in the search box while the search is empty and some apps are hidden. */
+    private fun updateHiddenAppsButton(query: String = binding.search.query?.toString().orEmpty()) {
+        val count = prefs.hiddenApps.size
+        binding.hiddenAppsButton.isVisible = flag == Constants.FLAG_LAUNCH_APP && count > 0 && query.isEmpty()
+        binding.hiddenAppsButton.text = getString(R.string.drawer_hidden_button, count)
+    }
+
+    private fun openHiddenApps() {
+        binding.search.hideKeyboard()
+        viewModel.getHiddenApps()
+        findNavController().navigate(R.id.appListFragment, bundleOf(Constants.Key.FLAG to Constants.FLAG_HIDDEN_APPS))
     }
 
     private fun initSearch() {
@@ -121,6 +154,7 @@ class AppDrawerFragment : BaseFragment() {
                     adapter.filter.filter(newText)
                     binding.appRename.visibility =
                         if (canRename && newText.isNotBlank()) View.VISIBLE else View.GONE
+                    updateHiddenAppsButton(newText)
                     return true
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -218,6 +252,7 @@ class AppDrawerFragment : BaseFragment() {
                     newSet.add(appModel.appPackage + "|" + appModel.user.toString())
 
                 prefs.hiddenApps = newSet
+                updateHiddenAppsButton()
                 if (newSet.isEmpty())
                     closeDrawer()
                 if (prefs.firstHide) {
@@ -331,6 +366,7 @@ class AppDrawerFragment : BaseFragment() {
     }
 
     private fun initClickListeners() {
+        binding.hiddenAppsButton.setOnClickListener { openHiddenApps() }
         binding.appRename.setOnClickListener {
             val name = binding.search.query.toString().trim()
             if (name.isEmpty()) {

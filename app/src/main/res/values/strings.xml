@@ -195,7 +195,7 @@
     <string name="please_set_olauncher_as_default_first">Please set Olauncher as default first</string>
     <string name="affiliate">Affiliate</string>
     <string name="tip_start_typing_for_rename">Tip: Start typing for app RENAME option</string>
-    <string name="hidden_apps_message">Note: Tap on \'Olauncher\' at the top of this Settings page to find your hidden apps.\n\nMore details available in our About page.</string>
+    <string name="hidden_apps_message">To find your hidden apps again, tap Hidden in the search box of Other apps, or Hidden apps at the bottom of the Theme screen. Hold an app there and choose Show to bring it back.</string>
     <string name="accessibility_permission">Accessibility permission</string>
     <string name="accessibility_disclosure">Olauncher uses the Accessibility Service API for one feature only: Double tap to lock. It lets Olauncher lock your screen when you double tap on the home screen.
     \n\nThe service only sees taps inside Olauncher, and only uses them to lock your screen. It does not look at other apps or anything you type.
@@ -234,6 +234,8 @@
     <string name="long_press_to_enable">Long press to enable</string>
     <string name="no_hidden_apps">No hidden apps</string>
     <string name="hidden_apps">Hidden apps</string>
+    <string name="hidden_apps_count">Hidden apps (%1$d)</string>
+    <string name="drawer_hidden_button">Hidden (%1$d)</string>
     <string name="adapter_show">Show</string>
     <string name="adapter_hide">Hide</string>
     <string name="are_you_using_your_phone_or_is_your_phone_using_you">Are you using your phone, or is your phone using you?</string>
