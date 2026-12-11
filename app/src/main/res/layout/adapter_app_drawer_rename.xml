@@ -54,5 +54,5 @@
         android:paddingHorizontal="8dp"
         android:text="@string/close"
         android:textSize="12sp"
-        app:drawableTopCompat="?attr/olCloseIcon" />
+        app:drawableTopCompat="@drawable/ic_close" />
 </LinearLayout>
