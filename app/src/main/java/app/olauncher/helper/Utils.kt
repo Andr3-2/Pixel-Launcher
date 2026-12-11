@@ -330,17 +330,22 @@ fun setPlainWallpaper(context: Context, color: Int) {
 /**
  * Home wallpaper = the tint's plain ground; lock wallpaper = the ground with the chosen
  * pixel art drawn in ink. Runs off the main thread: setBitmap is slow.
+ * Screens showing the animated [LockArtWallpaper] are left alone (it redraws from prefs by itself)
+ * unless [replaceLive] is set, which puts the still pictures back on both screens.
  */
-suspend fun setTintWallpapers(context: Context, tint: PixelTheme.Tint, art: String) {
+suspend fun setTintWallpapers(context: Context, tint: PixelTheme.Tint, art: String, replaceLive: Boolean = false) {
     withContext(Dispatchers.Default) {
         try {
             val (width, height) = getScreenDimensions(context)
             val manager = WallpaperManager.getInstance(context)
             val home = createBitmap(width, height).apply { eraseColor(tint.ground) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                val live = if (replaceLive) 0 else LockArtWallpaper.activeFlags(context)
                 val lock = PixelArt.renderWallpaper(art, tint.ground, tint.ink, width, height)
-                manager.setBitmap(home, null, false, WallpaperManager.FLAG_SYSTEM)
-                manager.setBitmap(lock, null, false, WallpaperManager.FLAG_LOCK)
+                if ((live and WallpaperManager.FLAG_SYSTEM) == 0)
+                    manager.setBitmap(home, null, false, WallpaperManager.FLAG_SYSTEM)
+                if ((live and WallpaperManager.FLAG_LOCK) == 0)
+                    manager.setBitmap(lock, null, false, WallpaperManager.FLAG_LOCK)
                 lock.recycle()
             } else manager.setBitmap(home)
             home.recycle()

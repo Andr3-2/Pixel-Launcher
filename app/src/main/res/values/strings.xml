@@ -87,6 +87,11 @@
     <string name="phone_colors_copied">Command copied</string>
     <string name="lock_screen_art">Lock screen art</string>
     <string name="home_art">Art on Home</string>
+    <string name="animate_lock_art">Animate lock art</string>
+    <string name="animate_lock_art_hint">Turning it on opens the wallpaper preview: tap Set wallpaper, then Home screen and lock screen. Home stays plain: the art only shows while the phone is locked. Turn it off here to go back to the still pictures.</string>
+    <string name="lock_art_wallpaper">Pixel lock art</string>
+    <string name="lock_art_wallpaper_description">The launcher\'s lock art, animated while the phone is locked.</string>
+    <string name="lock_art_wallpaper_missing">This phone has no live wallpaper picker</string>
     <string name="original_theme">Original (black / white)</string>
     <string name="system_font">System</string>
     <string name="daily_wallpaper_needs_original">Daily wallpaper works with the Original theme. Change Screen tint first.</string>

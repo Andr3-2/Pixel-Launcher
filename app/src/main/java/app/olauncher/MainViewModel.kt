@@ -118,10 +118,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Only called when the user picks a tint or lock art, never on launch. Runs in the
      * ViewModel's scope so it finishes even though Settings recreates the activity.
      */
-    fun applyTintWallpapers() {
+    fun applyTintWallpapers(replaceLive: Boolean = false) {
         val tint = PixelTheme.tint(prefs.tint) ?: return
         val art = prefs.lockArt
-        viewModelScope.launch { setTintWallpapers(appContext, tint, art) }
+        viewModelScope.launch { setTintWallpapers(appContext, tint, art, replaceLive) }
     }
 
     private fun addHomeApp(appModel: AppModel) {

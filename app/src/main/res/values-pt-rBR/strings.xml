@@ -160,6 +160,11 @@
     <string name="phone_colors_copied">Comando copiado</string>
     <string name="lock_screen_art">Arte da tela de bloqueio</string>
     <string name="home_art">Arte na tela inicial</string>
+    <string name="animate_lock_art">Animar arte de bloqueio</string>
+    <string name="animate_lock_art_hint">Ao ativar abre a pré-visualização do papel de parede: toque em Definir e depois em Tela inicial e tela de bloqueio. A tela inicial continua lisa: a arte só aparece com o telefone bloqueado. Desative aqui para voltar às imagens fixas.</string>
+    <string name="lock_art_wallpaper">Arte de bloqueio pixel</string>
+    <string name="lock_art_wallpaper_description">A arte de bloqueio do launcher, animada enquanto o telefone está bloqueado.</string>
+    <string name="lock_art_wallpaper_missing">Este telefone não tem seletor de papel de parede animado</string>
     <string name="original_theme">Original (preto / branco)</string>
     <string name="system_font">Sistema</string>
     <string name="daily_wallpaper_needs_original">O papel de parede diário funciona com o tema Original. Mude a Cor da tela primeiro.</string>

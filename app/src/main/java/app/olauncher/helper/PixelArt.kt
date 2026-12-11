@@ -238,14 +238,19 @@ object PixelArt {
      */
     fun renderWallpaper(kind: String, ground: Int, ink: Int, width: Int, height: Int, frame: Int = 0): Bitmap {
         val bitmap = createBitmap(width, height)
-        bitmap.eraseColor(ground)
-        if (kind == "plain") return bitmap
+        drawWallpaper(Canvas(bitmap), kind, ground, ink, width, height, frame)
+        return bitmap
+    }
+
+    /** Draws [renderWallpaper]'s picture onto [canvas]; the live lock wallpaper uses it for every frame. */
+    fun drawWallpaper(canvas: Canvas, kind: String, ground: Int, ink: Int, width: Int, height: Int, frame: Int = 0) {
+        canvas.drawColor(ground)
+        if (kind == "plain") return
         val cells = draw(kind, frame)
         // Whole-pixel scale keeps the squares sharp; the band is ~40% of the screen height
         val scale = max(1, minOf(width / W, (height * 0.4 / H).toInt()))
         val left = (width - W * scale) / 2
         val top = (height * 0.36).roundToInt()
-        val canvas = Canvas(bitmap)
         val full = Paint().apply { color = ink; isAntiAlias = false }
         val dim = Paint().apply { color = (ink and 0x00FFFFFF) or (DIM_ALPHA shl 24); isAntiAlias = false }
         for (y in 0 until H) for (x in 0 until W) {
@@ -255,6 +260,5 @@ object PixelArt {
             val t = (top + y * scale).toFloat()
             canvas.drawRect(l, t, l + scale, t + scale, if (v == 1) full else dim)
         }
-        return bitmap
     }
 }

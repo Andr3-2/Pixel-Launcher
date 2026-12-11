@@ -121,6 +121,20 @@
             </intent-filter>
         </service>
 
+
+        <!-- Animated lock art; the user applies it from Theme through the system picker -->
+        <service
+            android:name=".helper.LockArtWallpaper"
+            android:exported="true"
+            android:label="@string/lock_art_wallpaper"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/lock_art_wallpaper" />
+        </service>
     </application>
 
 </manifest>

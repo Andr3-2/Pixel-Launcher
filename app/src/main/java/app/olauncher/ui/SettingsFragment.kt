@@ -25,6 +25,7 @@ import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.PixelTheme
+import app.olauncher.helper.LockArtWallpaper
 import app.olauncher.helper.PixelIcons
 import app.olauncher.helper.SystemColors
 import androidx.core.view.isVisible
@@ -107,6 +108,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.callsAndMessages -> toggleCallsAndMessages()
             R.id.weatherToggle -> toggleWeather()
             R.id.homeArtToggle -> toggleHomeArt()
+            R.id.lockAnimToggle -> toggleLockAnimation()
             R.id.calendarToggle -> { prefs.showCalendar = !prefs.showCalendar; populateWidgetToggles() }
             R.id.checklistToggle -> { prefs.showChecklist = !prefs.showChecklist; populateWidgetToggles() }
             R.id.boldFont -> toggleBoldFont()
@@ -148,6 +150,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.callsAndMessages.setOnClickListener(this)
         binding.weatherToggle.setOnClickListener(this)
         binding.homeArtToggle.setOnClickListener(this)
+        binding.lockAnimToggle.setOnClickListener(this)
         binding.calendarToggle.setOnClickListener(this)
         binding.checklistToggle.setOnClickListener(this)
         binding.boldFont.setOnClickListener(this)
@@ -231,6 +234,18 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
     private fun populateWidgetToggles() {
         binding.calendarToggle.text = getString(if (prefs.showCalendar) R.string.on else R.string.off)
         binding.checklistToggle.text = getString(if (prefs.showChecklist) R.string.on else R.string.off)
+    }
+
+    /** On: the system picker sets the live wallpaper (the user taps Set). Off: the still pictures go back. */
+    private fun toggleLockAnimation() {
+        if (LockArtWallpaper.isActive(requireContext())) {
+            viewModel.applyTintWallpapers(replaceLive = true)
+            binding.lockAnimToggle.text = getString(R.string.off)
+        } else try {
+            startActivity(LockArtWallpaper.pickerIntent(requireContext()))
+        } catch (e: Exception) {
+            requireContext().showToast(getString(R.string.lock_art_wallpaper_missing))
+        }
     }
 
     private fun toggleHomeArt() {
@@ -576,6 +591,9 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         // Lock art is drawn on the tint's wallpaper, so it only applies while a tint is on
         binding.lockArtLayout.visibility = if (PixelTheme.tint(prefs.tint) != null) View.VISIBLE else View.GONE
         binding.lockArtSelect.visibility = binding.lockArtLayout.visibility
+        binding.lockAnimLayout.visibility = binding.lockArtLayout.visibility
+        binding.lockAnimHint.visibility = binding.lockArtLayout.visibility
+        binding.lockAnimToggle.text = getString(if (LockArtWallpaper.isActive(requireContext())) R.string.on else R.string.off)
         binding.homeArtLayout.visibility = if (HomeArtView.ENABLED) binding.lockArtLayout.visibility else View.GONE
         binding.homeArtToggle.text = getString(if (prefs.homeArt) R.string.on else R.string.off)
         val hidden = prefs.hiddenApps.size
