@@ -453,19 +453,22 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     }
 
     /**
-     * Shows a pixel icon at a whole-number scale with no smoothing, so every icon pixel is a
-     * crisp square of the same size. The image is a white mask; the view tints it with ink.
+     * Shows a pixel icon filling the same [ICON_SIZE_DP] box at every detail level, so detail
+     * changes only how fine the pixels are. Scaled with no smoothing, so pixels stay crisp; at a
+     * non-whole scale some are one screen pixel wider than others, too small to see.
+     * The image is a white mask; the view tints it with ink.
      */
     private fun setPixelIcon(view: ImageView, bitmap: Bitmap?) {
         if (bitmap == null) {
             view.setImageDrawable(null)
             return
         }
-        val scale = (ICON_SIZE_DP.dpToPx() / iconDetail).coerceAtLeast(1)
-        view.layoutParams = view.layoutParams.apply {
-            width = iconDetail * scale
-            height = iconDetail * scale
-        }
+        val size = ICON_SIZE_DP.dpToPx()
+        if (view.layoutParams.width != size || view.layoutParams.height != size)
+            view.layoutParams = view.layoutParams.apply {
+                width = size
+                height = size
+            }
         view.setImageDrawable(BitmapDrawable(resources, bitmap).apply {
             isFilterBitmap = false
             setAntiAlias(false)
