@@ -159,6 +159,7 @@
     <string name="phone_colors_needs_grant">Para o launcher mudar as cores do telefone, conecte um computador e rode uma vez:\n%1$s</string>
     <string name="phone_colors_copied">Comando copiado</string>
     <string name="lock_screen_art">Arte da tela de bloqueio</string>
+    <string name="home_art">Arte na tela inicial</string>
     <string name="original_theme">Original (preto / branco)</string>
     <string name="system_font">Sistema</string>
     <string name="daily_wallpaper_needs_original">O papel de parede diário funciona com o tema Original. Mude a Cor da tela primeiro.</string>

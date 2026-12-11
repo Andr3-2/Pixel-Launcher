@@ -86,6 +86,7 @@
     <string name="phone_colors_needs_grant">To let the launcher change the phone\'s colours, connect a computer and run once:\n%1$s</string>
     <string name="phone_colors_copied">Command copied</string>
     <string name="lock_screen_art">Lock screen art</string>
+    <string name="home_art">Art on Home</string>
     <string name="original_theme">Original (black / white)</string>
     <string name="system_font">System</string>
     <string name="daily_wallpaper_needs_original">Daily wallpaper works with the Original theme. Change Screen tint first.</string>
