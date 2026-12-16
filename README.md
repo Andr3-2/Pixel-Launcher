@@ -68,7 +68,7 @@ The debug build installs next to a release build as `app.olauncher.debug`.
 ## Credits
 
 - [Olauncher](https://github.com/tanujnotes/Olauncher) by [@tanujnotes](https://github.com/tanujnotes), which this launcher is built on.
-- Fonts under the SIL Open Font License: [VT323](https://fonts.google.com/specimen/VT323), [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), [Silkscreen](https://fonts.google.com/specimen/Silkscreen), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) and [IBM Plex Mono](https://github.com/IBM/plex).
+- Fonts under the SIL Open Font License 1.1: [VT323](https://fonts.google.com/specimen/VT323), [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans), [Silkscreen](https://fonts.google.com/specimen/Silkscreen), [DotGothic16](https://fonts.google.com/specimen/DotGothic16) and [IBM Plex Mono](https://github.com/IBM/plex). Their licences are in [app/src/main/assets/licenses](app/src/main/assets/licenses) and ship inside the app.
 - Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 
 ## License
